@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: boardgame
       POSTGRES_PASSWORD: boardgame_dev
     ports:
-      - "127.0.0.1:55439:5432"
+      - "127.0.0.1:15432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./src/main/resources/sql/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro

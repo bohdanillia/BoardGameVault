@@ -11,7 +11,7 @@ public final class DaoFactory {
 
     private DaoFactory() {
         pool = new HikariDataSource();
-        pool.setJdbcUrl("jdbc:postgresql://127.0.0.1:55439/boardgamevault");
+        pool.setJdbcUrl("jdbc:postgresql://127.0.0.1:15432/boardgamevault");
         pool.setUsername("boardgame");
         pool.setPassword("boardgame_dev");
         pool.setMaximumPoolSize(5);

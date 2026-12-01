@@ -5,6 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import org.example.controller.TerminyController;
 import org.example.dao.DaoFactory;
 
 public class Main extends Application {
@@ -23,6 +24,14 @@ public class Main extends Application {
         var loader = new FXMLLoader(Main.class.getResource("/fxml/" + file));
         Parent rootPane = loader.load();
         stage.setScene(new Scene(rootPane));
+    }
+
+    public static void showTerminy(int groupId, boolean admin) throws Exception {
+        var loader = new FXMLLoader(Main.class.getResource("/fxml/terminy.fxml"));
+        Parent root = loader.load();
+        TerminyController controller = loader.getController();
+        controller.showGroup(groupId, admin);
+        stage.setScene(new Scene(root));
     }
 
     @Override
