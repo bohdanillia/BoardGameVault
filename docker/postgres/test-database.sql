@@ -1,0 +1,1 @@
+CREATE DATABASE boardgamevault_test TEMPLATE boardgamevault;
