@@ -5,6 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import org.example.dao.DaoFactory;
 
 public class Main extends Application {
 
@@ -22,6 +23,11 @@ public class Main extends Application {
         var loader = new FXMLLoader(Main.class.getResource("/fxml/" + file));
         Parent rootPane = loader.load();
         stage.setScene(new Scene(rootPane));
+    }
+
+    @Override
+    public void stop() {
+        DaoFactory.INSTANCE.close();
     }
 
     public static void main(String[] args) {

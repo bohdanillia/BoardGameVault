@@ -1,45 +1,28 @@
 package org.example.dao;
 
-import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-public enum DaoFactory {
-    INSTANCE;
+public final class DaoFactory {
+    public static final DaoFactory INSTANCE = new DaoFactory();
 
-    private HikariDataSource dataSource;
-    private JdbcTemplate jdbcTemplate;
-    private boolean testing;
+    private final HikariDataSource pool;
+    private final JdbcTemplate jdbcTemplate;
 
-    public synchronized JdbcTemplate getJdbcTemplate() {
-        if (jdbcTemplate == null) {
-            var environment = System.getenv();
-            var host = environment.getOrDefault("BOARDGAME_DB_HOST", "127.0.0.1");
-            var port = environment.getOrDefault("BOARDGAME_DB_PORT", "5433");
-            var database = testing ? "boardgamevault_test" : "boardgamevault";
+    private DaoFactory() {
+        pool = new HikariDataSource();
+        pool.setJdbcUrl("jdbc:postgresql://127.0.0.1:55439/boardgamevault");
+        pool.setUsername("boardgame");
+        pool.setPassword("boardgame_dev");
+        pool.setMaximumPoolSize(5);
+        jdbcTemplate = new JdbcTemplate(pool);
+    }
 
-            var config = new HikariConfig();
-            config.setJdbcUrl("jdbc:postgresql://%s:%s/%s".formatted(host, port, database));
-            config.setUsername(environment.getOrDefault("BOARDGAME_DB_USER", "boardgame"));
-            config.setPassword(environment.getOrDefault("BOARDGAME_DB_PASSWORD", "boardgame_dev"));
-            config.setMaximumPoolSize(5);
-
-            dataSource = new HikariDataSource(config);
-            jdbcTemplate = new JdbcTemplate(dataSource);
-        }
+    public JdbcTemplate getJdbcTemplate() {
         return jdbcTemplate;
     }
 
-    public synchronized void setTesting() {
-        close();
-        testing = true;
-    }
-
-    public synchronized void close() {
-        if (dataSource != null) {
-            dataSource.close();
-            dataSource = null;
-            jdbcTemplate = null;
-        }
+    public void close() {
+        pool.close();
     }
 }

@@ -1,73 +1,72 @@
 BEGIN;
 
-CREATE TABLE game_category (
-                               id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                               name VARCHAR(100) NOT NULL UNIQUE
+CREATE TABLE game_category
+(
+    id   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE
 );
 
-CREATE TABLE venue (
-                       id           INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                       name         VARCHAR(255) NOT NULL,
-                       address      VARCHAR(255) NOT NULL,
-                       city         VARCHAR(120) NOT NULL,
-                       country_code CHAR(2)      NOT NULL
+CREATE TABLE venue
+(
+    id           INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name         VARCHAR(255) NOT NULL,
+    address      VARCHAR(255) NOT NULL,
+    city         VARCHAR(120) NOT NULL,
+    country_code CHAR(2)      NOT NULL
 );
 
-CREATE TABLE "user" (
-                        id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                        email         VARCHAR(255) NOT NULL UNIQUE,
-                        name          VARCHAR(255) NOT NULL,
-                        password_hash VARCHAR(255) NOT NULL
+CREATE TABLE "user"
+(
+    id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email         VARCHAR(255) NOT NULL UNIQUE,
+    name          VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE game_group (
-                            id           INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                            name         VARCHAR(255) NOT NULL,
-                            game         VARCHAR(255) NOT NULL,
-                            category_id  INTEGER      NOT NULL,
-                            city         VARCHAR(120) NOT NULL,
-                            country_code CHAR(2)      NOT NULL,
-                            min_players  INTEGER      NOT NULL,
-                            max_players  INTEGER      NOT NULL,
-                            CONSTRAINT fk_game_group_category
-                                FOREIGN KEY (category_id) REFERENCES game_category (id) ON DELETE RESTRICT
+CREATE TABLE game_group
+(
+    id           INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name         VARCHAR(255) NOT NULL,
+    game         VARCHAR(255) NOT NULL,
+    category_id  INTEGER      NOT NULL
+        CONSTRAINT fk_game_group_category REFERENCES game_category (id) ON DELETE RESTRICT,
+    city         VARCHAR(120) NOT NULL,
+    country_code CHAR(2)      NOT NULL,
+    min_players  INTEGER      NOT NULL,
+    max_players  INTEGER      NOT NULL
 );
 
-CREATE TABLE member (
-                        id       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                        user_id  INTEGER NOT NULL,
-                        group_id INTEGER NOT NULL,
-                        is_admin BOOLEAN NOT NULL DEFAULT FALSE,
-                        CONSTRAINT uq_member_user_group UNIQUE (user_id, group_id),
-                        CONSTRAINT fk_member_user
-                            FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE,
-                        CONSTRAINT fk_member_group
-                            FOREIGN KEY (group_id) REFERENCES game_group (id) ON DELETE CASCADE
+CREATE TABLE member
+(
+    id       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id  INTEGER NOT NULL
+        CONSTRAINT fk_member_user REFERENCES "user" (id) ON DELETE CASCADE,
+    group_id INTEGER NOT NULL
+        CONSTRAINT fk_member_group REFERENCES game_group (id) ON DELETE CASCADE,
+    is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT uq_member_user_group UNIQUE (user_id, group_id)
 );
 
-CREATE TABLE game_session (
-                              id        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                              group_id  INTEGER NOT NULL,
-                              venue_id  INTEGER NOT NULL,
-                              starts_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-                              winner_id INTEGER,
-                              CONSTRAINT fk_game_session_group
-                                  FOREIGN KEY (group_id) REFERENCES game_group (id) ON DELETE CASCADE,
-                              CONSTRAINT fk_game_session_venue
-                                  FOREIGN KEY (venue_id) REFERENCES venue (id) ON DELETE RESTRICT,
-                              CONSTRAINT fk_game_session_winner
-                                  FOREIGN KEY (winner_id) REFERENCES "user" (id) ON DELETE SET NULL
+CREATE TABLE game_session
+(
+    id        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    group_id  INTEGER NOT NULL
+        CONSTRAINT fk_game_session_group REFERENCES game_group (id) ON DELETE CASCADE,
+    venue_id  INTEGER NOT NULL
+        CONSTRAINT fk_game_session_venue REFERENCES venue (id) ON DELETE RESTRICT,
+    starts_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    winner_id INTEGER
+        CONSTRAINT fk_game_session_winner REFERENCES "user" (id) ON DELETE SET NULL
 );
 
-CREATE TABLE session_player (
-                                id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-                                session_id INTEGER NOT NULL,
-                                user_id    INTEGER NOT NULL,
-                                CONSTRAINT uq_session_player UNIQUE (session_id, user_id),
-                                CONSTRAINT fk_session_player_session
-                                    FOREIGN KEY (session_id) REFERENCES game_session (id) ON DELETE CASCADE,
-                                CONSTRAINT fk_session_player_user
-                                    FOREIGN KEY (user_id) REFERENCES "user" (id) ON DELETE CASCADE
+CREATE TABLE session_player
+(
+    id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    session_id INTEGER NOT NULL
+        CONSTRAINT fk_session_player_session REFERENCES game_session (id) ON DELETE CASCADE,
+    user_id    INTEGER NOT NULL
+        CONSTRAINT fk_session_player_user REFERENCES "user" (id) ON DELETE CASCADE,
+    CONSTRAINT uq_session_player UNIQUE (session_id, user_id)
 );
 
 INSERT INTO game_category (name)
@@ -106,9 +105,17 @@ VALUES (1, 2, '2026-10-29 18:00:00', 1),
        (1, 3, '2026-12-17 18:00:00', NULL);
 
 INSERT INTO session_player (session_id, user_id)
-VALUES (1, 1), (1, 2), (1, 3),
-       (2, 1), (2, 2), (2, 3),
-       (3, 1), (3, 2), (3, 3),
-       (4, 1), (4, 2), (4, 3);
+VALUES (1, 1),
+       (1, 2),
+       (1, 3),
+       (2, 1),
+       (2, 2),
+       (2, 3),
+       (3, 1),
+       (3, 2),
+       (3, 3),
+       (4, 1),
+       (4, 2),
+       (4, 3);
 
 COMMIT;
