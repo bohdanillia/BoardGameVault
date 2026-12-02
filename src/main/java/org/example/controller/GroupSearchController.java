@@ -14,8 +14,8 @@ import java.util.Locale;
 public class GroupSearchController {
     private static final String ALL_CATEGORIES = "Všetky kategórie";
     private static final List<GroupResult> SAMPLE_RESULTS = List.of(
-            new GroupResult("Catan Košice", "Catan", "Strategická", "Košice", "SK", "17.12.2026 18:00", "Medická 6"),
-            new GroupResult("Klub Kocka", "Carcassonne", "Rodinná", "Košice", "SK", "18.12.2026 17:00", "Herná 12")
+            new GroupResult(1, "Catan Košice", "Catan", "Strategická", "Košice", "SK", "17.12.2026 18:00", "Medická 6"),
+            new GroupResult(2, "Klub Kocka", "Carcassonne", "Rodinná", "Košice", "SK", "18.12.2026 17:00", "Herná 12")
     );
 
     @FXML private ComboBox<String> categoryComboBox;
@@ -67,6 +67,14 @@ public class GroupSearchController {
     }
 
     @FXML
+    void showTerminy() throws Exception {
+        GroupResult group = mygroupsTableView.getSelectionModel().getSelectedItem();
+        if (group != null) {
+            Main.showTerminy(group.id(), false);
+        }
+    }
+
+    @FXML
     void backButtonOnAction() throws Exception {
         Main.showScreen("home.fxml");
     }
@@ -75,7 +83,7 @@ public class GroupSearchController {
     private static boolean containsIgnoreCase(String value, String search) {
         return value.toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT));
     }
-    private record GroupResult(String name, String game, String category, String city,
+    private record GroupResult(int id, String name, String game, String category, String city,
                                String country, String nextSession, String address) {
 }
 }
