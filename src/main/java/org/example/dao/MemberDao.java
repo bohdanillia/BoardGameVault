@@ -1,0 +1,9 @@
+package org.example.dao;
+
+import org.example.entity.Member;
+
+import java.util.List;
+
+public interface MemberDao {
+    List<Member> findByGroupId(int groupId);
+}
