@@ -12,6 +12,7 @@
    <children>
       <Label text="Moje skupiny" />
       <Label text="Vitaj v BoardGameVault!" />
+      <Button onAction="#openTerminyDemo" text="Catan Košice – Termíny" />
       <Button mnemonicParsing="false" onAction="#groupSearchButtonOnAction" text="Hľadať skupiny" />
       <Button mnemonicParsing="false" onAction="#logout" text="Odhlásiť sa" />
    </children>
