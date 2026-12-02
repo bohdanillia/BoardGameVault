@@ -77,7 +77,7 @@ VALUES ('Strategická'),
        ('Kooperatívna');
 
 INSERT INTO "user" (email, name, password_hash)
-VALUES ('bohdan@example.com', 'Bohdan', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.'),
+VALUES ('illia@example.com', 'Illia', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.'),
        ('jana@example.com', 'Jana', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.'),
        ('pavlo@example.com', 'Pavlo', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.'),
        ('marek@example.com', 'Marek', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.');
@@ -94,7 +94,6 @@ VALUES ('Catan Košice', 'Catan', 1, 'Košice', 'SK', 3, 4),
 INSERT INTO member (user_id, group_id, is_admin)
 VALUES (1, 1, TRUE),
        (2, 1, FALSE),
-       (3, 1, FALSE),
        (4, 1, FALSE),
        (1, 2, FALSE);
 
@@ -116,6 +115,6 @@ VALUES (1, 1),
        (3, 3),
        (4, 1),
        (4, 2),
-       (4, 3);
+       (4, 4);
 
 COMMIT;

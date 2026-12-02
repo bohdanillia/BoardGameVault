@@ -55,7 +55,7 @@
       <HBox prefHeight="100.0" prefWidth="200.0" spacing="8.0">
          <children>
             <Button defaultButton="true" mnemonicParsing="false" onAction="#searchButtonOnAction" text="Hľadať" />
-            <Button onAction="#showTerminy" text="Zobraziť termíny" />
+            <Button fx:id="showTerminyButton" onAction="#showTerminy" text="Zobraziť termíny" />
             <Button mnemonicParsing="false" onAction="#backButtonOnAction" text="Späť" />
          </children>
       </HBox>

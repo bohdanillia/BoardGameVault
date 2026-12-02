@@ -2,6 +2,7 @@ package org.example.controller;
 
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -23,6 +24,7 @@ public class GroupSearchController {
     @FXML private TextField countryTextField;
     @FXML private TextField addressTextField;
     @FXML private TableView<GroupResult> mygroupsTableView;
+    @FXML private Button showTerminyButton;
     @FXML private TableColumn<GroupResult, String> groupColumn;
     @FXML private TableColumn<GroupResult, String> gameColumn;
     @FXML private TableColumn<GroupResult, String> nextSessionColumn;
@@ -42,6 +44,7 @@ public class GroupSearchController {
 
         //показуємо всі зразки груп під час відкриття екрана.
         mygroupsTableView.getItems().setAll(SAMPLE_RESULTS);
+        showTerminyButton.disableProperty().bind(mygroupsTableView.getSelectionModel().selectedItemProperty().isNull());
     }
 
     @FXML

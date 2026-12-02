@@ -1,0 +1,24 @@
+package org.example.dao;
+
+import java.util.List;
+import org.example.model.Venue;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+public class VenueDao {
+    private final JdbcTemplate jdbcTemplate;
+
+    public VenueDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public List<Venue> findAll() {
+        return jdbcTemplate.query(
+                "SELECT id, name, address, city, country_code FROM venue ORDER BY id",
+                (row, rowNumber) -> new Venue(
+                        row.getInt("id"),
+                        row.getString("name"),
+                        row.getString("address"),
+                        row.getString("city"),
+                        row.getString("country_code")));
+    }
+}
