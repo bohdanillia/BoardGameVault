@@ -1,7 +1,7 @@
 package org.example.dao;
 
 import java.util.List;
-import org.example.model.Venue;
+import org.example.entity.Venue;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public class VenueDao {

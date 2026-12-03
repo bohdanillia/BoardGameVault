@@ -2,7 +2,7 @@ package org.example.dao;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import org.example.model.GameSession;
+import org.example.entity.GameSession;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public class GameSessionDao {
@@ -22,5 +22,29 @@ public class GameSessionDao {
                         row.getObject("starts_at", LocalDateTime.class),
                         row.getObject("winner_id", Integer.class)),
                 groupId);
+    }
+
+    public List<SessionDetails> findDetailsByGroupId(int groupId) {
+        return jdbcTemplate.query("""
+                SELECT s.starts_at, g.name AS group_name, g.max_players,
+                       concat_ws(', ', v.address, v.city, v.country_code) AS full_address,
+                       (SELECT count(*) FROM session_player p WHERE p.session_id = s.id) AS player_count
+                FROM game_session s
+                JOIN game_group g ON g.id = s.group_id
+                JOIN venue v ON v.id = s.venue_id
+                WHERE s.group_id = ?
+                ORDER BY s.starts_at, s.id
+                """,
+                (row, rowNumber) -> new SessionDetails(
+                        row.getObject("starts_at", LocalDateTime.class),
+                        row.getString("group_name"),
+                        row.getString("full_address"),
+                        row.getLong("player_count"),
+                        row.getInt("max_players")),
+                groupId);
+    }
+
+    public record SessionDetails(LocalDateTime startsAt, String groupName, String address,
+                                 long playerCount, int maxPlayers) {
     }
 }

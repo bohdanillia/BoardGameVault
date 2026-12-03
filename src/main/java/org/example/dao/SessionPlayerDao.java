@@ -1,7 +1,7 @@
 package org.example.dao;
 
 import java.util.List;
-import org.example.model.SessionPlayer;
+import org.example.entity.SessionPlayer;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public class SessionPlayerDao {
