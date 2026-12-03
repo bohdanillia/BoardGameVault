@@ -8,7 +8,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import org.example.Main;
 import org.example.dao.DaoFactory;
-import org.example.model.GameGroupSearchResult;
+import org.example.entity.GameGroupSearchResult;
 
 import java.time.format.DateTimeFormatter;
 

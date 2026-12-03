@@ -1,7 +1,7 @@
 package org.example.dao;
 
 import org.example.entity.GameGroup;
-import org.example.model.GameGroupSearchResult;
+import org.example.entity.GameGroupSearchResult;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.RowMapper;
 
