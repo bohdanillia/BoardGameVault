@@ -1,9 +1,11 @@
 package org.example.dao;
 
 import org.example.entity.GameGroup;
+import org.example.model.GameGroupSearchResult;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.RowMapper;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class PostgresGameGroupDao implements GameGroupDao {
@@ -33,5 +35,30 @@ public class PostgresGameGroupDao implements GameGroupDao {
         );
 
         return jdbc.query(sql, mapper);
+    }
+    @Override
+    public List<GameGroupSearchResult> search(String address) {
+        // Перший рядок для кожної групи містить її найближчий термін.
+        String sql = """
+            SELECT DISTINCT ON (game_group.id)
+                   game_group.id, game_group.name, game_group.game,
+                   game_session.starts_at, venue.address
+            FROM game_group
+            JOIN game_session ON game_group.id = game_session.group_id
+            JOIN venue ON game_session.venue_id = venue.id
+            WHERE game_session.starts_at > LOCALTIMESTAMP
+              AND venue.address LIKE ?
+            ORDER BY game_group.id, game_session.starts_at, game_session.id
+            """;
+
+        RowMapper<GameGroupSearchResult> mapper = (row, rowNumber) ->
+                new GameGroupSearchResult(
+                        row.getInt("id"),
+                        row.getString("name"),
+                        row.getString("game"),
+                        row.getObject("starts_at", LocalDateTime.class),
+                        row.getString("address")
+                );
+        return jdbc.query(sql, mapper, "%" + address.strip() + "%");
     }
 }
