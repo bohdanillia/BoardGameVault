@@ -47,7 +47,7 @@ public class PostgresGameGroupDao implements GameGroupDao {
             JOIN game_session ON game_group.id = game_session.group_id
             JOIN venue ON game_session.venue_id = venue.id
             WHERE game_session.starts_at > LOCALTIMESTAMP
-              AND venue.address LIKE ?
+              AND venue.address ILIKE ?
             ORDER BY game_group.id, game_session.starts_at, game_session.id
             """;
 
