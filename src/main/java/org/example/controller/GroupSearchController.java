@@ -52,7 +52,7 @@ public class GroupSearchController {
     void showTerminy() throws Exception {
         GameGroupSearchResult group = mygroupsTableView.getSelectionModel().getSelectedItem();
         if (group != null) {
-            Main.showTerminy(group.groupId(), false);
+            Main.showTerminy(group.groupId(), DEMO_USER_ID, false);
         }
     }
 
