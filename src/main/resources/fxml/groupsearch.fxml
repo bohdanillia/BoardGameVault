@@ -56,6 +56,7 @@
          <children>
             <Button defaultButton="true" mnemonicParsing="false" onAction="#searchButtonOnAction" text="Hľadať" />
             <Button fx:id="showTerminyButton" onAction="#showTerminy" text="Zobraziť termíny" />
+            <Button fx:id="joinGroupButton" onAction="#joinGroupButtonOnAction" text="Pridať sa do skupiny" />
             <Button mnemonicParsing="false" onAction="#backButtonOnAction" text="Späť" />
          </children>
       </HBox>

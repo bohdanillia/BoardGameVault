@@ -31,4 +31,15 @@ public class PostgresMemberDao implements MemberDao {
 
         return jdbc.query(sql, mapper, groupId);
     }
+
+    @Override
+    public boolean joinGroup(int userId, int groupId) {
+        String sql = """
+                INSERT INTO member (user_id, group_id)
+                VALUES (?, ?)
+                ON CONFLICT (user_id, group_id) DO NOTHING
+                """;
+        int rowsChanged = jdbc.update(sql, userId, groupId);
+        return rowsChanged == 1;
+    }
 }

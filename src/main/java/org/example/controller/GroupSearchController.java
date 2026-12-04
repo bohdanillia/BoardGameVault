@@ -2,6 +2,7 @@ package org.example.controller;
 
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -13,10 +14,12 @@ import org.example.entity.GameGroupSearchResult;
 import java.time.format.DateTimeFormatter;
 
 public class GroupSearchController {
+    private static final int DEMO_USER_ID = 3;
 
     @FXML private TextField addressTextField;
     @FXML private TableView<GameGroupSearchResult> mygroupsTableView;
     @FXML private Button showTerminyButton;
+    @FXML private Button joinGroupButton;
     @FXML private TableColumn<GameGroupSearchResult, String> groupColumn;
     @FXML private TableColumn<GameGroupSearchResult, String> gameColumn;
     @FXML private TableColumn<GameGroupSearchResult, String> nextSessionColumn;
@@ -30,7 +33,8 @@ public class GroupSearchController {
         nextSessionColumn.setCellValueFactory(
                 cell -> new ReadOnlyStringWrapper(cell.getValue().nextSession().format(dateFormat)));
         addressColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().address()));
-
+        joinGroupButton.disableProperty().bind(
+                mygroupsTableView.getSelectionModel().selectedItemProperty().isNull());
         // кнопка зобразити терміни неактивна поки групу не вибрано
         showTerminyButton.disableProperty().bind(mygroupsTableView.getSelectionModel().selectedItemProperty().isNull());
         // завантажуємо результати пошуку під час відкриття екрана
@@ -50,6 +54,23 @@ public class GroupSearchController {
         if (group != null) {
             Main.showTerminy(group.groupId(), false);
         }
+    }
+
+    @FXML
+    void joinGroupButtonOnAction() {
+        var group = mygroupsTableView.getSelectionModel().getSelectedItem();
+        if (group == null) {
+            return;
+        }
+
+        boolean joined = DaoFactory.INSTANCE.getMemberDao()
+                .joinGroup(DEMO_USER_ID, group.groupId());
+
+        String message = joined
+                ? "Pridali ste sa do skupiny."
+                : "Už ste členom tejto skupiny.";
+
+        new Alert(Alert.AlertType.INFORMATION, message).showAndWait();
     }
 
     @FXML
