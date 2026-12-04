@@ -1,2 +1,5 @@
 it's an app that is made for people who are looking where to play board games.
-run it with mvn clean javafx:run
+
+run it with:
+docker compose up
+mvn clean javafx:run
