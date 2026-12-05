@@ -30,7 +30,7 @@
         <Button fx:id="withdrawButton" text="Odhlásiť sa z termínu" onAction="#withdraw" />
     </HBox>
     <HBox fx:id="adminActions" spacing="8.0">
-        <Button text="Nový termín" disable="true" />
+        <Button text="Nový termín" onAction="#openNewSession" />
         <Button text="Zmazať termín" disable="true" />
         <Button text="Zapísať víťaza" disable="true" />
     </HBox>

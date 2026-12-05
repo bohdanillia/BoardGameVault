@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.controller.NewSessionController" prefWidth="520.0" prefHeight="350.0"
+      spacing="12.0">
+    <padding>
+        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0" />
+    </padding>
+    <Label text="Nový termín" />
+    <HBox spacing="12.0">
+        <VBox spacing="4.0">
+            <Label text="Dátum" />
+            <DatePicker fx:id="datePicker" />
+        </VBox>
+        <VBox spacing="4.0">
+            <Label text="Čas" />
+            <TextField fx:id="timeField" promptText="HH:mm" prefColumnCount="5" />
+        </VBox>
+    </HBox>
+    <VBox spacing="4.0">
+        <Label text="Miesto konania" />
+        <ComboBox fx:id="venueComboBox" promptText="Vyberte miesto" maxWidth="Infinity" />
+    </VBox>
+    <GridPane fx:id="newVenueForm" hgap="12.0" vgap="4.0" visible="false" managed="false">
+        <Label text="Názov miesta" />
+        <TextField fx:id="venueNameField" GridPane.rowIndex="1" />
+        <Label text="Adresa" GridPane.columnIndex="1" />
+        <TextField fx:id="addressField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+        <Label text="Mesto" GridPane.rowIndex="2" />
+        <TextField fx:id="cityField" GridPane.rowIndex="3" />
+        <Label text="Krajina" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+        <ComboBox fx:id="countryComboBox" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+    </GridPane>
+    <HBox alignment="CENTER_RIGHT" spacing="8.0">
+        <Button text="Zrušiť" onAction="#cancel" cancelButton="true" />
+        <Button text="Vytvoriť termín" disable="true" />
+    </HBox>
+</VBox>
