@@ -28,4 +28,13 @@ public class PostgresUserDao implements UserDao {
         );
         return jdbc.query(sql, mapper, email).stream().findFirst();
     }
+
+    @Override
+    public void createUser(String name, String email, String passwordHash){
+        String sql = """
+                INSERT INTO "user" (name, email, password_hash)
+                VALUES (?, ?, ?)
+                """;
+        jdbc.update(sql, name, email, passwordHash);
+    }
 }

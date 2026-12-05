@@ -11,6 +11,16 @@ import org.example.dao.DaoFactory;
 public class Main extends Application {
 
     private static Stage stage;
+    //для запам'ятовування юзера, наприклад щоб прижднатися до групи або терміну
+    private static Integer signedInUserId;
+
+    public static Integer getSignedInUserId() {
+        return signedInUserId;
+    }
+
+    public static void setSignedInUserId(Integer userId) {
+        signedInUserId = userId;
+    }
 
     @Override
     public void start(Stage primaryStage) throws Exception {
