@@ -3,12 +3,18 @@ package org.example.dao;
 import java.util.List;
 import org.example.entity.SessionPlayer;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 public class SessionPlayerDao {
     private final JdbcTemplate jdbcTemplate;
+    private final TransactionTemplate transaction;
 
     public SessionPlayerDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+        transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbcTemplate.getDataSource()));
+        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
     }
 
     public List<SessionPlayer> findBySessionId(int sessionId) {
@@ -19,5 +25,29 @@ public class SessionPlayerDao {
                         row.getInt("session_id"),
                         row.getInt("user_id")),
                 sessionId);
+    }
+
+    public boolean signUp(int sessionId, int userId) {
+        return Boolean.TRUE.equals(transaction.execute(status -> {
+            // Lock the session so only one signup at a time can check its available places.
+            jdbcTemplate.queryForList(
+                    "SELECT id FROM game_session WHERE id = ? FOR UPDATE", Integer.class, sessionId);
+
+            return jdbcTemplate.update("""
+                    INSERT INTO session_player (session_id, user_id)
+                    SELECT s.id, m.user_id
+                    FROM game_session s
+                    JOIN game_group g ON g.id = s.group_id
+                    JOIN member m ON m.group_id = g.id
+                    WHERE s.id = ? AND m.user_id = ?
+                      AND (SELECT count(*) FROM session_player p WHERE p.session_id = s.id) < g.max_players
+                    ON CONFLICT (session_id, user_id) DO NOTHING
+                    """, sessionId, userId) == 1;
+        }));
+    }
+
+    public boolean withdraw(int sessionId, int userId) {
+        return jdbcTemplate.update(
+                "DELETE FROM session_player WHERE session_id = ? AND user_id = ?", sessionId, userId) == 1;
     }
 }

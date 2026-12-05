@@ -26,7 +26,7 @@ public class GameSessionDao {
 
     public List<SessionDetails> findDetailsByGroupId(int groupId) {
         return jdbcTemplate.query("""
-                SELECT s.starts_at, g.name AS group_name, g.max_players,
+                SELECT s.id, s.starts_at, g.name AS group_name, g.max_players,
                        concat_ws(', ', v.address, v.city, v.country_code) AS full_address,
                        (SELECT count(*) FROM session_player p WHERE p.session_id = s.id) AS player_count
                 FROM game_session s
@@ -36,6 +36,7 @@ public class GameSessionDao {
                 ORDER BY s.starts_at, s.id
                 """,
                 (row, rowNumber) -> new SessionDetails(
+                        row.getInt("id"),
                         row.getObject("starts_at", LocalDateTime.class),
                         row.getString("group_name"),
                         row.getString("full_address"),
@@ -44,7 +45,7 @@ public class GameSessionDao {
                 groupId);
     }
 
-    public record SessionDetails(LocalDateTime startsAt, String groupName, String address,
+    public record SessionDetails(int id, LocalDateTime startsAt, String groupName, String address,
                                  long playerCount, int maxPlayers) {
     }
 }

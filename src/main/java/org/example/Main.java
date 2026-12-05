@@ -26,11 +26,11 @@ public class Main extends Application {
         stage.setScene(new Scene(rootPane));
     }
 
-    public static void showTerminy(int groupId, boolean admin) throws Exception {
+    public static void showTerminy(int groupId, int userId, boolean admin) throws Exception {
         var loader = new FXMLLoader(Main.class.getResource("/fxml/terminy.fxml"));
         Parent root = loader.load();
         TerminyController controller = loader.getController();
-        controller.showGroup(groupId, admin);
+        controller.showGroup(groupId, userId, admin);
         stage.setScene(new Scene(root));
     }
 

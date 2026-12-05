@@ -26,8 +26,8 @@
         </columns>
     </TableView>
     <HBox spacing="8.0">
-        <Button text="Prihlásiť sa na termín" disable="true" />
-        <Button text="Odhlásiť sa z termínu" disable="true" />
+        <Button fx:id="signUpButton" text="Prihlásiť sa na termín" onAction="#signUp" />
+        <Button fx:id="withdrawButton" text="Odhlásiť sa z termínu" onAction="#withdraw" />
     </HBox>
     <HBox fx:id="adminActions" spacing="8.0">
         <Button text="Nový termín" disable="true" />
