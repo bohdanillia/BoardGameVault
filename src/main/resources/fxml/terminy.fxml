@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -18,6 +19,7 @@
         <Button text="Späť" onAction="#goBack" />
         <Label fx:id="title" text="Termíny" />
     </HBox>
+    <TextField fx:id="addressFilter" promptText="Filtrovať podľa adresy" />
     <TableView fx:id="sessionsTable" VBox.vgrow="ALWAYS">
         <columns>
             <TableColumn fx:id="dateColumn" text="Dátum a čas" prefWidth="220.0" />

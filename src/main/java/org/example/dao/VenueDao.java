@@ -21,4 +21,12 @@ public class VenueDao {
                         row.getString("city"),
                         row.getString("country_code")));
     }
+
+    public int create(String name, String address, String city, String countryCode) {
+        return jdbcTemplate.queryForObject("""
+                INSERT INTO venue (name, address, city, country_code)
+                VALUES (?, ?, ?, ?)
+                RETURNING id
+                """, Integer.class, name, address, city, countryCode);
+    }
 }

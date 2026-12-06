@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.example.entity.GameSession;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 public class GameSessionDao {
     private final JdbcTemplate jdbcTemplate;
@@ -43,6 +45,24 @@ public class GameSessionDao {
                         row.getLong("player_count"),
                         row.getInt("max_players")),
                 groupId);
+    }
+
+    public int create(int groupId, int venueId, LocalDateTime startsAt) {
+        return jdbcTemplate.queryForObject("""
+                INSERT INTO game_session (group_id, venue_id, starts_at)
+                VALUES (?, ?, ?)
+                RETURNING id
+                """, Integer.class, groupId, venueId, startsAt);
+    }
+
+    public int createWithNewVenue(int groupId, LocalDateTime startsAt,
+                                  String name, String address, String city, String countryCode) {
+        var venueDao = new VenueDao(jdbcTemplate);
+        var transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbcTemplate.getDataSource()));
+        return transaction.execute(status -> {
+            int venueId = venueDao.create(name, address, city, countryCode);
+            return create(groupId, venueId, startsAt);
+        });
     }
 
     public record SessionDetails(int id, LocalDateTime startsAt, String groupName, String address,
