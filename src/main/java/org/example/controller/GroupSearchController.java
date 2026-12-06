@@ -14,8 +14,6 @@ import org.example.entity.GameGroupSearchResult;
 import java.time.format.DateTimeFormatter;
 
 public class GroupSearchController {
-    private static final int DEMO_USER_ID = 3;
-
     @FXML private TextField addressTextField;
     @FXML private TableView<GameGroupSearchResult> mygroupsTableView;
     @FXML private Button showTerminyButton;
@@ -51,20 +49,26 @@ public class GroupSearchController {
     @FXML
     void showTerminy() throws Exception {
         GameGroupSearchResult group = mygroupsTableView.getSelectionModel().getSelectedItem();
-        if (group != null) {
-            Main.showTerminy(group.groupId(), DEMO_USER_ID, false);
+        Integer userId = Main.getSignedInUserId();
+        if (group == null || userId == null) {
+            return;
         }
+
+        boolean admin = DaoFactory.INSTANCE.getMemberDao().findByGroupId(group.groupId()).stream()
+                .anyMatch(member -> member.userId() == userId && member.admin());
+        Main.showTerminy(group.groupId(), userId, admin);
     }
 
     @FXML
     void joinGroupButtonOnAction() {
         var group = mygroupsTableView.getSelectionModel().getSelectedItem();
-        if (group == null) {
+        Integer userId = Main.getSignedInUserId();
+        if (group == null || userId == null) {
             return;
         }
 
         boolean joined = DaoFactory.INSTANCE.getMemberDao()
-                .joinGroup(DEMO_USER_ID, group.groupId());
+                .joinGroup(userId, group.groupId());
 
         String message = joined
                 ? "Pridali ste sa do skupiny."

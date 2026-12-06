@@ -1,14 +1,19 @@
 package org.example.controller;
 
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import org.example.Main;
 import org.example.dao.DaoFactory;
 import org.example.dao.GameSessionDao;
@@ -91,6 +96,17 @@ public class TerminyController {
         sessionsTable.getItems().setAll(sessions);
         sessions.stream().filter(session -> session.id() == selectedSessionId).findFirst()
                 .ifPresent(sessionsTable.getSelectionModel()::select);
+    }
+
+    @FXML
+    private void openNewSession() throws IOException {
+        var loader = new FXMLLoader(Main.class.getResource("/fxml/newsession.fxml"));
+        Stage window = new Stage();
+        window.setTitle("Nový termín");
+        window.initOwner(sessionsTable.getScene().getWindow());
+        window.initModality(Modality.WINDOW_MODAL);
+        window.setScene(new Scene(loader.load()));
+        window.showAndWait();
     }
 
     @FXML
