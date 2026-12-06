@@ -35,12 +35,12 @@
         </rowConstraints>
          <children>
             <Label fx:id="categoryLabel" text="Kategória" />
-            <ComboBox fx:id="categoryComboBox" disable="true" prefWidth="150.0" GridPane.columnIndex="1" />
+            <ComboBox fx:id="categoryComboBox" prefWidth="150.0" GridPane.columnIndex="1" />
             <Label fx:id="cityLabel" text="Mesto" GridPane.columnIndex="2" />
-            <TextField fx:id="cityTextField" disable="true" GridPane.columnIndex="3" GridPane.hgrow="ALWAYS" />
+            <TextField fx:id="cityTextField" GridPane.columnIndex="3" GridPane.hgrow="ALWAYS" />
             <Label fx:id="countryLabel" text="Krajina" GridPane.rowIndex="1" />
             <Label fx:id="addressLabel" text="Adresa" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-            <TextField fx:id="countryTextField" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+            <TextField fx:id="countryTextField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
             <TextField fx:id="addressTextField" GridPane.columnIndex="3" GridPane.hgrow="ALWAYS" GridPane.rowIndex="1" />
          </children>
       </GridPane>

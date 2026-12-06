@@ -4,6 +4,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -12,8 +13,16 @@ import org.example.dao.DaoFactory;
 import org.example.entity.GameGroupSearchResult;
 
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
 
 public class GroupSearchController {
+    private static final String ALL_CATEGORIES = "Všetky kategórie";
+    private final Map<String, Integer> categoryIds = new HashMap<>();
+
+    @FXML private ComboBox<String> categoryComboBox;
+    @FXML private TextField cityTextField;
+    @FXML private TextField countryTextField;
     @FXML private TextField addressTextField;
     @FXML private TableView<GameGroupSearchResult> mygroupsTableView;
     @FXML private Button showTerminyButton;
@@ -25,6 +34,13 @@ public class GroupSearchController {
 
     @FXML
     void initialize() {
+        categoryComboBox.getItems().add(ALL_CATEGORIES);
+        for (var category : DaoFactory.INSTANCE.getGameCategoryDao().findAll()) {
+            categoryIds.put(category.name(), category.id());
+            categoryComboBox.getItems().add(category.name());
+        }
+        categoryComboBox.setValue(ALL_CATEGORIES);
+
         var dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
         groupColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().groupName()));
         gameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().game()));
@@ -41,8 +57,9 @@ public class GroupSearchController {
 
     @FXML
     void searchButtonOnAction() {
-        String address = addressTextField.getText();
-        var results = DaoFactory.INSTANCE.getGameGroupDao().search(address);
+        Integer categoryId = categoryIds.get(categoryComboBox.getValue());
+        var results = DaoFactory.INSTANCE.getGameGroupDao().search(categoryId, cityTextField.getText(),
+                countryTextField.getText(), addressTextField.getText());
         mygroupsTableView.getItems().setAll(results);
     }
 

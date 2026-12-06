@@ -37,7 +37,7 @@ public class PostgresGameGroupDao implements GameGroupDao {
         return jdbc.query(sql, mapper);
     }
     @Override
-    public List<GameGroupSearchResult> search(String address) {
+    public List<GameGroupSearchResult> search(Integer categoryId, String city, String country, String address) {
         // Перший рядок для кожної групи містить її найближчий термін.
         String sql = """
             SELECT DISTINCT ON (game_group.id)
@@ -47,6 +47,9 @@ public class PostgresGameGroupDao implements GameGroupDao {
             JOIN game_session ON game_group.id = game_session.group_id
             JOIN venue ON game_session.venue_id = venue.id
             WHERE game_session.starts_at > LOCALTIMESTAMP
+              AND game_group.category_id = COALESCE(?, game_group.category_id)
+              AND game_group.city ILIKE ?
+              AND (? = '' OR UPPER(game_group.country_code) = UPPER(?))
               AND venue.address ILIKE ?
             ORDER BY game_group.id, game_session.starts_at, game_session.id
             """;
@@ -59,6 +62,8 @@ public class PostgresGameGroupDao implements GameGroupDao {
                         row.getObject("starts_at", LocalDateTime.class),
                         row.getString("address")
                 );
-        return jdbc.query(sql, mapper, "%" + address.strip() + "%");
+        String countryCode = country.strip();
+        return jdbc.query(sql, mapper, categoryId, "%" + city.strip() + "%",
+                countryCode, countryCode, "%" + address.strip() + "%");
     }
 }

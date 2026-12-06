@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface GameGroupDao {
     List<GameGroup> findAll();
-    List<GameGroupSearchResult> search(String address);
+    List<GameGroupSearchResult> search(Integer categoryId, String city, String country, String address);
 }
