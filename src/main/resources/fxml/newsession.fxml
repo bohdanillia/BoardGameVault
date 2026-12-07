@@ -43,6 +43,6 @@
     </GridPane>
     <HBox alignment="CENTER_RIGHT" spacing="8.0">
         <Button text="Zrušiť" onAction="#cancel" cancelButton="true" />
-        <Button text="Vytvoriť termín" disable="true" />
+        <Button text="Vytvoriť termín" onAction="#save" />
     </HBox>
 </VBox>
