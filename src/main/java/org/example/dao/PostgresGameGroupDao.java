@@ -66,4 +66,21 @@ public class PostgresGameGroupDao implements GameGroupDao {
         return jdbc.query(sql, mapper, categoryId, "%" + city.strip() + "%",
                 countryCode, countryCode, "%" + address.strip() + "%");
     }
+
+    @Override
+    public List<MyGroup> findForUser(int userId) {
+        String sql = """
+                SELECT game_group.id, game_group.name, game_group.game, member.is_admin
+                FROM game_group
+                JOIN member ON member.group_id = game_group.id
+                WHERE member.user_id = ?
+                ORDER BY game_group.name, game_group.id
+                """;
+        return jdbc.query(sql, (row, rowNumber) -> new MyGroup(
+                row.getInt("id"),
+                row.getString("name"),
+                row.getString("game"),
+                row.getBoolean("is_admin")
+        ), userId);
+    }
 }

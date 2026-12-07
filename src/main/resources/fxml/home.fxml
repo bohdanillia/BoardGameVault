@@ -3,16 +3,33 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" spacing="10.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.controller.HomeController">
-   <padding>
-      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-   </padding>
-   <children>
-      <Label text="Moje skupiny" />
-      <Label text="Vitaj v BoardGameVault!" />
-      <Button mnemonicParsing="false" onAction="#groupSearchButtonOnAction" text="Hľadať skupiny" />
-      <Button mnemonicParsing="false" onAction="#logout" text="Odhlásiť sa" />
-   </children>
+<VBox prefHeight="400" prefWidth="720" spacing="12"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.controller.HomeController">
+    <padding>
+        <Insets top="16" right="16" bottom="16" left="16"/>
+    </padding>
+
+    <Label style="-fx-font-size: 24px; -fx-font-weight: bold;" text="Moje skupiny"/>
+    <TableView fx:id="myGroupsTableView" VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label text="Zatiaľ nie ste členom žiadnej skupiny."/>
+        </placeholder>
+        <columns>
+            <TableColumn fx:id="groupColumn" text="Skupina" prefWidth="290"/>
+            <TableColumn fx:id="gameColumn" text="Hra" prefWidth="220"/>
+            <TableColumn fx:id="roleColumn" text="Rola" prefWidth="150"/>
+        </columns>
+    </TableView>
+    <HBox spacing="8">
+        <Button fx:id="showTerminyButton" onAction="#showTerminy" text="Zobraziť termíny"/>
+        <Button onAction="#groupSearchButtonOnAction" text="Hľadať skupiny"/>
+        <Button onAction="#openNewGroup" text="Nová skupina"/>
+        <Button onAction="#logout" text="Odhlásiť sa"/>
+    </HBox>
 </VBox>

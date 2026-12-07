@@ -22,8 +22,8 @@ public class LoginController {
             return;
         }
 
-        Main.showScreen("home.fxml");
         Main.setSignedInUserId(user.get().id());
+        Main.showScreen("home.fxml");
     }
 
     @FXML
