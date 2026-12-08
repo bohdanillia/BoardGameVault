@@ -2,6 +2,7 @@ package org.example.dao;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import org.example.dao.GameSessionDao.LeaderboardEntry;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 
@@ -81,6 +82,40 @@ class GameSessionDaoTest {
             var updated = sessions.findDetailsByGroupId(1).stream()
                     .filter(session -> session.id() == pastSession).findFirst().orElseThrow();
             assertEquals("Jana", updated.winnerName());
+        } finally {
+            jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
+        }
+    }
+
+    @Test
+    void leaderboardCountsOnlyPastSessionsWithRecordedWinners() {
+        var jdbc = PostgresTestFixture.JDBC;
+        var dao = new GameSessionDao(jdbc);
+        var now = LocalDateTime.now();
+        int pastSession = dao.create(1, 3, now.minusDays(2));
+        Integer futureSession = null;
+        try {
+            futureSession = dao.create(1, 3, now.plusDays(2));
+            jdbc.update("INSERT INTO session_player (session_id, user_id) VALUES (?, 1), (?, 4), (?, 4)",
+                    pastSession, pastSession, futureSession);
+            jdbc.update("UPDATE game_session SET winner_id = 4 WHERE id = ?", futureSession);
+
+            assertEquals(List.of(
+                    new LeaderboardEntry(1, "Jana", 3, 2, 67),
+                    new LeaderboardEntry(2, "Illia", 3, 1, 33),
+                    new LeaderboardEntry(3, "Pavlo", 3, 0, 0),
+                    new LeaderboardEntry(4, "Marek", 0, 0, null)
+            ), dao.findLeaderboardByGroupId(1));
+
+            assertTrue(dao.recordWinner(pastSession, 4, 1));
+            assertEquals(List.of(
+                    new LeaderboardEntry(1, "Jana", 3, 2, 67),
+                    new LeaderboardEntry(2, "Marek", 1, 1, 100),
+                    new LeaderboardEntry(3, "Illia", 4, 1, 25),
+                    new LeaderboardEntry(4, "Pavlo", 3, 0, 0)
+            ), dao.findLeaderboardByGroupId(1));
+            assertEquals(List.of(new LeaderboardEntry(1, "Illia", 0, 0, null)),
+                    dao.findLeaderboardByGroupId(2));
         } finally {
             jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
         }

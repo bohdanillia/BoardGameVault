@@ -11,6 +11,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -37,6 +38,7 @@ public class TerminyController {
     private final ObservableList<SessionDetails> sessions = FXCollections.observableArrayList();
     private int groupId;
     private int userId;
+    private String groupName;
 
     @FXML private Label title;
     @FXML private TextField addressFilter;
@@ -80,7 +82,7 @@ public class TerminyController {
         this.groupId = groupId;
         this.userId = userId;
         sessions.setAll(sessionDao.findDetailsByGroupId(groupId));
-        String groupName = sessions.isEmpty() ? "skupina " + groupId : sessions.getFirst().groupName();
+        groupName = sessions.isEmpty() ? "skupina " + groupId : sessions.getFirst().groupName();
         title.setText("Termíny – " + groupName);
         adminActions.setVisible(admin);
         adminActions.setManaged(admin);
@@ -172,17 +174,31 @@ public class TerminyController {
     @FXML
     private void openNewSession() throws IOException {
         var loader = new FXMLLoader(Main.class.getResource("/fxml/newsession.fxml"));
-        Stage window = new Stage();
-        window.setTitle("Nový termín");
-        window.initOwner(sessionsTable.getScene().getWindow());
-        window.initModality(Modality.WINDOW_MODAL);
-        window.setScene(new Scene(loader.load()));
+        Parent content = loader.load();
         NewSessionController controller = loader.getController();
         controller.setGroupId(groupId);
-        window.showAndWait();
+        createDialog("Nový termín", content).showAndWait();
         if (controller.getCreatedSessionId() != null) {
             reloadSessions(controller.getCreatedSessionId());
         }
+    }
+
+    @FXML
+    private void openLeaderboard() throws IOException {
+        var loader = new FXMLLoader(Main.class.getResource("/fxml/leaderboard.fxml"));
+        Parent content = loader.load();
+        LeaderboardController controller = loader.getController();
+        controller.showGroup(groupId);
+        createDialog("Rebríček – " + groupName, content).showAndWait();
+    }
+
+    private Stage createDialog(String title, Parent content) {
+        Stage window = new Stage();
+        window.setTitle(title);
+        window.initOwner(sessionsTable.getScene().getWindow());
+        window.initModality(Modality.WINDOW_MODAL);
+        window.setScene(new Scene(content));
+        return window;
     }
 
     @FXML

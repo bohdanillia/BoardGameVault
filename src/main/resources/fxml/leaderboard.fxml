@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.controller.LeaderboardController" prefWidth="720.0" prefHeight="460.0"
+      spacing="12.0">
+    <padding>
+        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0" />
+    </padding>
+    <Button text="Späť" onAction="#goBack" />
+    <TableView fx:id="leaderboardTable" VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label text="V rebríčku zatiaľ nie sú hráči." />
+        </placeholder>
+        <columns>
+            <TableColumn fx:id="rankColumn" text="Poradie" prefWidth="80.0" sortable="false" />
+            <TableColumn fx:id="playerColumn" text="Hráč" prefWidth="220.0" sortable="false" />
+            <TableColumn fx:id="gamesColumn" text="Odohrané" prefWidth="115.0" sortable="false" />
+            <TableColumn fx:id="winsColumn" text="Výhry" prefWidth="95.0" sortable="false" />
+            <TableColumn fx:id="winPercentColumn" text="Úspešnosť" prefWidth="145.0" sortable="false" />
+        </columns>
+    </TableView>
+    <Label text="Počítajú sa minulé termíny so zapísaným víťazom, na ktoré bol hráč prihlásený."
+           wrapText="true" />
+</VBox>

@@ -89,7 +89,39 @@ public class GameSessionDao {
                 """, sessionId, winnerId, adminId) == 1;
     }
 
+    public List<LeaderboardEntry> findLeaderboardByGroupId(int groupId) {
+        return jdbcTemplate.query("""
+                WITH results AS (
+                    SELECT p.user_id, count(*) AS games_played,
+                           count(*) FILTER (WHERE p.user_id = s.winner_id) AS wins
+                    FROM game_session s
+                    JOIN session_player p ON p.session_id = s.id
+                    WHERE s.group_id = ? AND s.starts_at < LOCALTIMESTAMP AND s.winner_id IS NOT NULL
+                    GROUP BY p.user_id
+                ), players AS (
+                    SELECT user_id FROM member WHERE group_id = ?
+                    UNION
+                    SELECT user_id FROM results
+                )
+                SELECT u.name, COALESCE(r.games_played, 0) AS games_played, COALESCE(r.wins, 0) AS wins,
+                       round(100.0 * r.wins / r.games_played)::integer AS win_percent
+                FROM players p
+                JOIN "user" u ON u.id = p.user_id
+                LEFT JOIN results r ON r.user_id = p.user_id
+                ORDER BY wins DESC, win_percent DESC NULLS LAST, u.name, u.id
+                """, (row, rowNumber) -> new LeaderboardEntry(
+                        rowNumber + 1,
+                        row.getString("name"),
+                        row.getLong("games_played"),
+                        row.getLong("wins"),
+                        row.getObject("win_percent", Integer.class)),
+                groupId, groupId);
+    }
+
     public record SessionDetails(int id, LocalDateTime startsAt, String groupName, String address,
                                  long playerCount, int maxPlayers, String winnerName) {
+    }
+
+    public record LeaderboardEntry(int rank, String playerName, long gamesPlayed, long wins, Integer winPercent) {
     }
 }
