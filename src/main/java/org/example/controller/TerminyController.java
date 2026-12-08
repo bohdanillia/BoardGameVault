@@ -3,6 +3,7 @@ package org.example.controller;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Objects;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -13,6 +14,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -41,8 +44,11 @@ public class TerminyController {
     @FXML private TableColumn<SessionDetails, String> dateColumn;
     @FXML private TableColumn<SessionDetails, String> addressColumn;
     @FXML private TableColumn<SessionDetails, String> playersColumn;
+    @FXML private TableColumn<SessionDetails, String> winnerColumn;
     @FXML private Button signUpButton;
     @FXML private Button withdrawButton;
+    @FXML private Button deleteSessionButton;
+    @FXML private Button recordWinnerButton;
     @FXML private HBox adminActions;
 
     @FXML
@@ -51,6 +57,8 @@ public class TerminyController {
         addressColumn.setCellValueFactory(row -> new SimpleStringProperty(row.getValue().address()));
         playersColumn.setCellValueFactory(row -> new SimpleStringProperty(
                 row.getValue().playerCount() + " / " + row.getValue().maxPlayers()));
+        winnerColumn.setCellValueFactory(row -> new SimpleStringProperty(
+                Objects.toString(row.getValue().winnerName(), "–")));
 
         var filteredSessions = new FilteredList<>(sessions);
         var sortedSessions = new SortedList<>(filteredSessions);
@@ -64,6 +72,8 @@ public class TerminyController {
         var noSelection = sessionsTable.getSelectionModel().selectedItemProperty().isNull();
         signUpButton.disableProperty().bind(noSelection);
         withdrawButton.disableProperty().bind(noSelection);
+        deleteSessionButton.disableProperty().bind(noSelection);
+        recordWinnerButton.disableProperty().bind(noSelection);
     }
 
     public void showGroup(int groupId, int userId, boolean admin) {
@@ -111,6 +121,52 @@ public class TerminyController {
         sessions.setAll(sessionDao.findDetailsByGroupId(groupId));
         sessionsTable.getItems().stream().filter(session -> session.id() == selectedSessionId).findFirst()
                 .ifPresent(sessionsTable.getSelectionModel()::select);
+    }
+
+    @FXML
+    private void deleteSession() {
+        var session = sessionsTable.getSelectionModel().getSelectedItem();
+        if (session == null) {
+            return;
+        }
+        var confirmation = new Alert(Alert.AlertType.CONFIRMATION,
+                "Chcete zmazať termín " + session.startsAt().format(DATE_FORMAT) + " aj jeho prihlásenia?");
+        confirmation.initOwner(sessionsTable.getScene().getWindow());
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+        if (!sessionDao.delete(session.id(), userId)) {
+            new Alert(Alert.AlertType.ERROR, "Termín sa nepodarilo zmazať.").showAndWait();
+        }
+        reloadSessions(session.id());
+    }
+
+    @FXML
+    private void recordWinner() {
+        var session = sessionsTable.getSelectionModel().getSelectedItem();
+        if (session == null) {
+            return;
+        }
+        var players = sessionPlayerDao.findPlayersForPastSession(session.id());
+        if (players.isEmpty()) {
+            new Alert(Alert.AlertType.INFORMATION,
+                    "Víťaza možno zapísať len pri minulom termíne s prihlásenými hráčmi.").showAndWait();
+            return;
+        }
+
+        var dialog = new ChoiceDialog<>(players.getFirst(), players);
+        dialog.initOwner(sessionsTable.getScene().getWindow());
+        dialog.setTitle("Zapísať víťaza");
+        dialog.setHeaderText("Vyberte víťaza zo zoznamu prihlásených hráčov.");
+        dialog.setContentText("Hráč");
+        var winner = dialog.showAndWait();
+        if (winner.isEmpty()) {
+            return;
+        }
+        if (!sessionDao.recordWinner(session.id(), winner.get().userId(), userId)) {
+            new Alert(Alert.AlertType.ERROR, "Víťaza sa nepodarilo zapísať.").showAndWait();
+        }
+        reloadSessions(session.id());
     }
 
     @FXML

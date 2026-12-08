@@ -30,10 +30,12 @@ public class GameSessionDao {
         return jdbcTemplate.query("""
                 SELECT s.id, s.starts_at, g.name AS group_name, g.max_players,
                        concat_ws(', ', v.address, v.city, v.country_code) AS full_address,
-                       (SELECT count(*) FROM session_player p WHERE p.session_id = s.id) AS player_count
+                       (SELECT count(*) FROM session_player p WHERE p.session_id = s.id) AS player_count,
+                       winner.name AS winner_name
                 FROM game_session s
                 JOIN game_group g ON g.id = s.group_id
                 JOIN venue v ON v.id = s.venue_id
+                LEFT JOIN "user" winner ON winner.id = s.winner_id
                 WHERE s.group_id = ?
                 ORDER BY s.starts_at, s.id
                 """,
@@ -43,7 +45,8 @@ public class GameSessionDao {
                         row.getString("group_name"),
                         row.getString("full_address"),
                         row.getLong("player_count"),
-                        row.getInt("max_players")),
+                        row.getInt("max_players"),
+                        row.getString("winner_name")),
                 groupId);
     }
 
@@ -65,7 +68,28 @@ public class GameSessionDao {
         });
     }
 
+    public boolean delete(int sessionId, int adminId) {
+        return jdbcTemplate.update("""
+                DELETE FROM game_session s
+                WHERE s.id = ?
+                  AND EXISTS (SELECT 1 FROM member m
+                              WHERE m.group_id = s.group_id AND m.user_id = ? AND m.is_admin)
+                """, sessionId, adminId) == 1;
+    }
+
+    public boolean recordWinner(int sessionId, int winnerId, int adminId) {
+        return jdbcTemplate.update("""
+                UPDATE game_session s
+                SET winner_id = p.user_id
+                FROM session_player p
+                WHERE s.id = ? AND p.session_id = s.id AND p.user_id = ?
+                  AND s.starts_at < LOCALTIMESTAMP
+                  AND EXISTS (SELECT 1 FROM member m
+                              WHERE m.group_id = s.group_id AND m.user_id = ? AND m.is_admin)
+                """, sessionId, winnerId, adminId) == 1;
+    }
+
     public record SessionDetails(int id, LocalDateTime startsAt, String groupName, String address,
-                                 long playerCount, int maxPlayers) {
+                                 long playerCount, int maxPlayers, String winnerName) {
     }
 }

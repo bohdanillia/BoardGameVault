@@ -22,9 +22,10 @@
     <TextField fx:id="addressFilter" promptText="Filtrovať podľa adresy" />
     <TableView fx:id="sessionsTable" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="dateColumn" text="Dátum a čas" prefWidth="220.0" />
-            <TableColumn fx:id="addressColumn" text="Adresa, mesto, krajina" prefWidth="315.0" />
-            <TableColumn fx:id="playersColumn" text="Hráči" prefWidth="120.0" />
+            <TableColumn fx:id="dateColumn" text="Dátum a čas" prefWidth="170.0" />
+            <TableColumn fx:id="addressColumn" text="Adresa, mesto, krajina" prefWidth="260.0" />
+            <TableColumn fx:id="playersColumn" text="Hráči" prefWidth="85.0" />
+            <TableColumn fx:id="winnerColumn" text="Víťaz" prefWidth="140.0" />
         </columns>
     </TableView>
     <HBox spacing="8.0">
@@ -33,7 +34,7 @@
     </HBox>
     <HBox fx:id="adminActions" spacing="8.0">
         <Button text="Nový termín" onAction="#openNewSession" />
-        <Button text="Zmazať termín" disable="true" />
-        <Button text="Zapísať víťaza" disable="true" />
+        <Button fx:id="deleteSessionButton" text="Zmazať termín" onAction="#deleteSession" />
+        <Button fx:id="recordWinnerButton" text="Zapísať víťaza" onAction="#recordWinner" />
     </HBox>
 </VBox>

@@ -27,6 +27,17 @@ public class SessionPlayerDao {
                 sessionId);
     }
 
+    public List<PlayerChoice> findPlayersForPastSession(int sessionId) {
+        return jdbcTemplate.query("""
+                SELECT u.id, u.name
+                FROM session_player p
+                JOIN "user" u ON u.id = p.user_id
+                JOIN game_session s ON s.id = p.session_id
+                WHERE s.id = ? AND s.starts_at < LOCALTIMESTAMP
+                ORDER BY u.name, u.id
+                """, (row, rowNumber) -> new PlayerChoice(row.getInt("id"), row.getString("name")), sessionId);
+    }
+
     public boolean signUp(int sessionId, int userId) {
         return Boolean.TRUE.equals(transaction.execute(status -> {
             // Lock the session so only one signup at a time can check its available places.
@@ -49,5 +60,12 @@ public class SessionPlayerDao {
     public boolean withdraw(int sessionId, int userId) {
         return jdbcTemplate.update(
                 "DELETE FROM session_player WHERE session_id = ? AND user_id = ?", sessionId, userId) == 1;
+    }
+
+    public record PlayerChoice(int userId, String name) {
+        @Override
+        public String toString() {
+            return name + " (#" + userId + ")";
+        }
     }
 }

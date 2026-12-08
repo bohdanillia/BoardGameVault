@@ -1,11 +1,14 @@
 package org.example.dao;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameSessionDaoTest {
     @Test
@@ -52,5 +55,34 @@ class GameSessionDaoTest {
                 () -> dao.createWithNewVenue(-1, startsAt, venueName, "Test 2", "Košice", "SK"));
         assertEquals(0, jdbc.queryForObject(
                 "SELECT count(*) FROM venue WHERE name = ?", Integer.class, venueName));
+    }
+
+    @Test
+    void recordsWinnerOnlyForSignedUpPlayerOfPastSession() {
+        var jdbc = PostgresTestFixture.JDBC;
+        var sessions = new GameSessionDao(jdbc);
+        var players = new SessionPlayerDao(jdbc);
+        var now = LocalDateTime.now();
+        int pastSession = sessions.create(1, 3, now.minusDays(2));
+        Integer futureSession = null;
+        try {
+            futureSession = sessions.create(1, 3, now.plusDays(2));
+            jdbc.update("INSERT INTO session_player (session_id, user_id) VALUES (?, 2), (?, 4)",
+                    pastSession, futureSession);
+
+            assertEquals(List.of(new SessionPlayerDao.PlayerChoice(2, "Jana")),
+                    players.findPlayersForPastSession(pastSession));
+            assertTrue(players.findPlayersForPastSession(futureSession).isEmpty());
+            assertFalse(sessions.recordWinner(pastSession, 4, 1));
+            assertFalse(sessions.recordWinner(futureSession, 4, 1));
+            assertFalse(sessions.recordWinner(pastSession, 2, 2));
+            assertTrue(sessions.recordWinner(pastSession, 2, 1));
+
+            var updated = sessions.findDetailsByGroupId(1).stream()
+                    .filter(session -> session.id() == pastSession).findFirst().orElseThrow();
+            assertEquals("Jana", updated.winnerName());
+        } finally {
+            jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
+        }
     }
 }
