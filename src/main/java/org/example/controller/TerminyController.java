@@ -29,6 +29,7 @@ import org.example.dao.DaoFactory;
 import org.example.dao.GameSessionDao;
 import org.example.dao.GameSessionDao.SessionDetails;
 import org.example.dao.SessionPlayerDao;
+import org.example.entity.Venue;
 
 public class TerminyController {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd. MM. yyyy HH:mm");
@@ -56,7 +57,7 @@ public class TerminyController {
     @FXML
     private void initialize() {
         dateColumn.setCellValueFactory(row -> new SimpleStringProperty(row.getValue().startsAt().format(DATE_FORMAT)));
-        addressColumn.setCellValueFactory(row -> new SimpleStringProperty(row.getValue().address()));
+        addressColumn.setCellValueFactory(row -> new SimpleStringProperty(displayAddress(row.getValue())));
         playersColumn.setCellValueFactory(row -> new SimpleStringProperty(
                 row.getValue().playerCount() + " / " + row.getValue().maxPlayers()));
         winnerColumn.setCellValueFactory(row -> new SimpleStringProperty(
@@ -68,7 +69,7 @@ public class TerminyController {
         sessionsTable.setItems(sortedSessions);
         addressFilter.textProperty().addListener((observable, oldText, newText) -> {
             String address = newText.strip().toLowerCase(Locale.ROOT);
-            filteredSessions.setPredicate(session -> session.address().toLowerCase(Locale.ROOT).contains(address));
+            filteredSessions.setPredicate(session -> displayAddress(session).toLowerCase(Locale.ROOT).contains(address));
         });
 
         var noSelection = sessionsTable.getSelectionModel().selectedItemProperty().isNull();
@@ -76,6 +77,10 @@ public class TerminyController {
         withdrawButton.disableProperty().bind(noSelection);
         deleteSessionButton.disableProperty().bind(noSelection);
         recordWinnerButton.disableProperty().bind(noSelection);
+    }
+
+    private String displayAddress(SessionDetails session) {
+        return session.address() + ", " + Venue.countryName(session.countryCode());
     }
 
     public void showGroup(int groupId, int userId, boolean admin) {

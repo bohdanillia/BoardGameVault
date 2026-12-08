@@ -3,6 +3,7 @@ package org.example.controller;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
 import java.util.Locale;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -29,17 +30,17 @@ public class NewSessionController {
     @FXML private TextField venueNameField;
     @FXML private TextField addressField;
     @FXML private TextField cityField;
-    @FXML private ComboBox<String> countryComboBox;
+    @FXML private TextField countryField;
     @FXML private GridPane newVenueForm;
 
     @FXML
     private void initialize() {
+        CountrySuggestions.attach(countryField);
         var venueDao = new VenueDao(DaoFactory.INSTANCE.getJdbcTemplate());
         for (Venue venue : venueDao.findAll()) {
             venueComboBox.getItems().add(new VenueOption(venue));
         }
         venueComboBox.getItems().add(NEW_VENUE);
-        countryComboBox.getItems().setAll(Locale.getISOCountries());
 
         newVenueForm.visibleProperty().bind(venueComboBox.valueProperty().isEqualTo(NEW_VENUE));
         newVenueForm.managedProperty().bind(newVenueForm.visibleProperty());
@@ -80,9 +81,16 @@ public class NewSessionController {
                 String name = venueNameField.getText().strip();
                 String address = addressField.getText().strip();
                 String city = cityField.getText().strip();
-                String countryCode = countryComboBox.getValue();
-                if (name.isEmpty() || address.isEmpty() || city.isEmpty() || countryCode == null) {
+                String country = countryField.getText().strip();
+                if (name.isEmpty() || address.isEmpty() || city.isEmpty() || country.isEmpty()) {
                     showError("Vyplňte všetky údaje o novom mieste.");
+                    return;
+                }
+                String countryCode = Arrays.stream(Locale.getISOCountries())
+                        .filter(code -> Venue.countryName(code).equalsIgnoreCase(country))
+                        .findFirst().orElse(null);
+                if (countryCode == null) {
+                    showError("Zadajte názov krajiny.");
                     return;
                 }
                 createdSessionId = sessionDao.createWithNewVenue(groupId, startsAt, name, address, city, countryCode);
@@ -113,7 +121,8 @@ public class NewSessionController {
             if (venue == null) {
                 return "+ Pridať nové miesto";
             }
-            return venue.name() + " – " + venue.address() + ", " + venue.city() + ", " + venue.countryCode();
+            return venue.name() + " – " + venue.address() + ", " + venue.city() + ", "
+                    + Venue.countryName(venue.countryCode());
         }
     }
 }

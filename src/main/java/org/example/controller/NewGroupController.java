@@ -11,7 +11,6 @@ import org.example.service.GroupCreationService;
 import org.springframework.dao.DataAccessException;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 public class NewGroupController {
@@ -23,8 +22,6 @@ public class NewGroupController {
     @FXML private TextField nameTextField;
     @FXML private TextField gameTextField;
     @FXML private ComboBox<String> categoryComboBox;
-    @FXML private TextField cityTextField;
-    @FXML private TextField countryTextField;
     @FXML private TextField minPlayersTextField;
     @FXML private TextField maxPlayersTextField;
 
@@ -68,24 +65,19 @@ public class NewGroupController {
     private GameGroup readForm() {
         String name = nameTextField.getText().strip();
         String game = gameTextField.getText().strip();
-        String city = cityTextField.getText().strip();
-        String country = countryTextField.getText().strip().toUpperCase(Locale.ROOT);
         Integer categoryId = categoryIds.get(categoryComboBox.getValue());
 
-        if (name.isEmpty() || game.isEmpty() || city.isEmpty() || categoryId == null) {
-            throw new IllegalArgumentException("Vyplňte názov, hru, mesto a vyberte kategóriu.");
+        if (name.isEmpty() || game.isEmpty() || categoryId == null) {
+            throw new IllegalArgumentException("Vyplňte názov, hru a vyberte kategóriu.");
         }
-        if (name.length() > 255 || game.length() > 255 || city.length() > 120) {
-            throw new IllegalArgumentException("Názov a hra môžu mať najviac 255 znakov, mesto najviac 120.");
-        }
-        if (!country.matches("[A-Z]{2}")) {
-            throw new IllegalArgumentException("Zadajte dvojpísmenový kód krajiny, napríklad SK.");
+        if (name.length() > 255 || game.length() > 255) {
+            throw new IllegalArgumentException("Názov a hra môžu mať najviac 255 znakov.");
         }
 
         int min = Integer.parseInt(minPlayersTextField.getText().strip());
         int max = Integer.parseInt(maxPlayersTextField.getText().strip());
         // постгрес приділе ід при збереженні
-        return new GameGroup(0, name, game, categoryId, city, country, min, max);
+        return new GameGroup(0, name, game, categoryId, min, max);
     }
 
     @FXML

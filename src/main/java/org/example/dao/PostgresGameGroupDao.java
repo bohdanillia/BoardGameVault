@@ -2,11 +2,14 @@ package org.example.dao;
 
 import org.example.entity.GameGroup;
 import org.example.entity.GameGroupSearchResult;
+import org.example.entity.Venue;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 public class PostgresGameGroupDao implements GameGroupDao {
     private final JdbcOperations jdbc;
@@ -18,7 +21,7 @@ public class PostgresGameGroupDao implements GameGroupDao {
     @Override
     public List<GameGroup> findAll() {
         String sql = """
-                SELECT id, name, game, category_id, city, country_code, min_players, max_players
+                SELECT id, name, game, category_id, min_players, max_players
                 FROM game_group
                 ORDER BY name
                 """;
@@ -28,8 +31,6 @@ public class PostgresGameGroupDao implements GameGroupDao {
                 row.getString("name"),
                 row.getString("game"),
                 row.getInt("category_id"),
-                row.getString("city"),
-                row.getString("country_code"),
                 row.getInt("min_players"),
                 row.getInt("max_players")
         );
@@ -48,8 +49,8 @@ public class PostgresGameGroupDao implements GameGroupDao {
             JOIN venue ON game_session.venue_id = venue.id
             WHERE game_session.starts_at > LOCALTIMESTAMP
               AND game_group.category_id = COALESCE(?, game_group.category_id)
-              AND game_group.city ILIKE ?
-              AND (? = '' OR UPPER(game_group.country_code) = UPPER(?))
+              AND venue.city ILIKE ?
+              AND (? = '' OR venue.country_code = ANY (?::text[]))
               AND venue.address ILIKE ?
             ORDER BY game_group.id, game_session.starts_at, game_session.id
             """;
@@ -62,9 +63,13 @@ public class PostgresGameGroupDao implements GameGroupDao {
                         row.getObject("starts_at", LocalDateTime.class),
                         row.getString("address")
                 );
-        String countryCode = country.strip();
+        String countryName = country.strip().toLowerCase(Locale.ROOT);
+        String[] countryCodes = Arrays.stream(Locale.getISOCountries())
+                .filter(code -> code.equalsIgnoreCase(countryName)
+                        || Venue.countryName(code).toLowerCase(Locale.ROOT).contains(countryName))
+                .toArray(String[]::new);
         return jdbc.query(sql, mapper, categoryId, "%" + city.strip() + "%",
-                countryCode, countryCode, "%" + address.strip() + "%");
+                countryName, countryCodes, "%" + address.strip() + "%");
     }
 
     @Override
@@ -87,11 +92,11 @@ public class PostgresGameGroupDao implements GameGroupDao {
     @Override
     public int create(GameGroup group) {
         String sql = """
-                INSERT INTO game_group (name, game, category_id, city, country_code, min_players, max_players)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO game_group (name, game, category_id, min_players, max_players)
+                VALUES (?, ?, ?, ?, ?)
                 RETURNING id
                 """;
         return jdbc.queryForObject(sql, Integer.class, group.name(), group.game(), group.categoryId(),
-                group.city(), group.countryCode(), group.minPlayers(), group.maxPlayers());
+                group.minPlayers(), group.maxPlayers());
     }
 }

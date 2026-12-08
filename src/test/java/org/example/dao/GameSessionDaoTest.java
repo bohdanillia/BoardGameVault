@@ -16,10 +16,11 @@ class GameSessionDaoTest {
     void readsSessionAtMedickaFromPostgres() {
         var dao = new GameSessionDao(PostgresTestFixture.JDBC);
         var session = dao.findDetailsByGroupId(1).stream()
-                .filter(item -> item.address().equals("Medická 6, Košice, SK"))
+                .filter(item -> item.address().equals("Medická 6, Košice"))
                 .findFirst()
                 .orElseThrow();
 
+        assertEquals("SK", session.countryCode());
         assertEquals(3L, session.playerCount());
         assertEquals(4, session.maxPlayers());
     }

@@ -12,8 +12,8 @@ class SessionPlayerDaoTest {
         var jdbc = PostgresTestFixture.JDBC;
         var dao = new SessionPlayerDao(jdbc);
         int groupId = jdbc.queryForObject("""
-                INSERT INTO game_group (name, game, category_id, city, country_code, min_players, max_players)
-                VALUES ('Capacity test', 'Catan', 1, 'Košice', 'SK', 2, 2)
+                INSERT INTO game_group (name, game, category_id, min_players, max_players)
+                VALUES ('Capacity test', 'Catan', 1, 2, 2)
                 RETURNING id
                 """, Integer.class);
         try {

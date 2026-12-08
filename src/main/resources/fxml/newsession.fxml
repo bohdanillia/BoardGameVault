@@ -39,7 +39,7 @@
         <Label text="Mesto" GridPane.rowIndex="2" />
         <TextField fx:id="cityField" GridPane.rowIndex="3" />
         <Label text="Krajina" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-        <ComboBox fx:id="countryComboBox" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+        <TextField fx:id="countryField" GridPane.columnIndex="1" GridPane.rowIndex="3" />
     </GridPane>
     <HBox alignment="CENTER_RIGHT" spacing="8.0">
         <Button text="Zrušiť" onAction="#cancel" cancelButton="true" />

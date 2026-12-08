@@ -30,8 +30,8 @@ CREATE TABLE game_group
     game         VARCHAR(255) NOT NULL,
     category_id  INTEGER      NOT NULL
         CONSTRAINT fk_game_group_category REFERENCES game_category (id) ON DELETE RESTRICT,
-    city         VARCHAR(120) NOT NULL,
-    country_code CHAR(2)      NOT NULL,
+    city         VARCHAR(120),
+    country_code CHAR(2),
     min_players  INTEGER      NOT NULL,
     max_players  INTEGER      NOT NULL
 );
@@ -87,9 +87,9 @@ VALUES ('Kaviareň Pri stole', 'Sadová 4', 'Košice', 'SK'),
        ('Klub Kocka', 'Herná 12', 'Košice', 'SK'),
        ('Internát Medická', 'Medická 6', 'Košice', 'SK');
 
-INSERT INTO game_group (name, game, category_id, city, country_code, min_players, max_players)
-VALUES ('Catan Košice', 'Catan', 1, 'Košice', 'SK', 3, 4),
-       ('Poker pri káve', 'Poker', 3, 'Košice', 'SK', 2, 6);
+INSERT INTO game_group (name, game, category_id, min_players, max_players)
+VALUES ('Catan Košice', 'Catan', 1, 3, 4),
+       ('Poker pri káve', 'Poker', 3, 2, 6);
 
 INSERT INTO member (user_id, group_id, is_admin)
 VALUES (1, 1, TRUE),
