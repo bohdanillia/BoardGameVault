@@ -7,4 +7,5 @@ import java.util.List;
 public interface MemberDao {
     List<Member> findByGroupId(int groupId);
     boolean joinGroup(int userId, int groupId);
+    void addAdmin(int userId, int groupId);
 }

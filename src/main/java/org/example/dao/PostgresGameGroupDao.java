@@ -83,4 +83,15 @@ public class PostgresGameGroupDao implements GameGroupDao {
                 row.getBoolean("is_admin")
         ), userId);
     }
+
+    @Override
+    public int create(GameGroup group) {
+        String sql = """
+                INSERT INTO game_group (name, game, category_id, city, country_code, min_players, max_players)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                RETURNING id
+                """;
+        return jdbc.queryForObject(sql, Integer.class, group.name(), group.game(), group.categoryId(),
+                group.city(), group.countryCode(), group.minPlayers(), group.maxPlayers());
+    }
 }

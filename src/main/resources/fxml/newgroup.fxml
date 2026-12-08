@@ -35,7 +35,7 @@
         <TextField fx:id="maxPlayersTextField" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
     </GridPane>
     <HBox alignment="CENTER" spacing="8">
-        <Button fx:id="createGroupButton" disable="true" text="Vytvoriť skupinu"/>
+        <Button fx:id="createGroupButton" onAction="#createGroup" text="Vytvoriť skupinu"/>
         <Button onAction="#back" text="Späť"/>
     </HBox>
 </VBox>

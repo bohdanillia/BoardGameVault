@@ -42,4 +42,9 @@ public class PostgresMemberDao implements MemberDao {
         int rowsChanged = jdbc.update(sql, userId, groupId);
         return rowsChanged == 1;
     }
+
+    @Override
+    public void addAdmin(int userId, int groupId) {
+        jdbc.update("INSERT INTO member (user_id, group_id, is_admin) VALUES (?, ?, TRUE)", userId, groupId);
+    }
 }
