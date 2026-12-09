@@ -99,4 +99,15 @@ public class PostgresGameGroupDao implements GameGroupDao {
         return jdbc.queryForObject(sql, Integer.class, group.name(), group.game(), group.categoryId(),
                 group.minPlayers(), group.maxPlayers());
     }
+
+    @Override
+    public boolean deleteAsAdmin(int groupId, int userId) {
+        //  повертає рядок із 1, якщо знаходить членство адміністратора та перевіряє, чи є хоча б один такий рядок
+        return jdbc.update("""
+                DELETE FROM game_group
+                WHERE id = ? AND EXISTS (
+                    SELECT 1 FROM member WHERE group_id = game_group.id AND user_id = ? AND is_admin
+                )
+                """, groupId, userId) == 1;
+    }
 }

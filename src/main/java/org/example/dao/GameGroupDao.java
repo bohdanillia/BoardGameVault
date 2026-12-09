@@ -10,6 +10,7 @@ public interface GameGroupDao {
     List<GameGroupSearchResult> search(Integer categoryId, String city, String country, String address);
     List<MyGroup> findForUser(int userId);
     int create(GameGroup group);
+    boolean deleteAsAdmin(int groupId, int userId);
 
     record MyGroup(int groupId, String name, String game, boolean admin) {
     }

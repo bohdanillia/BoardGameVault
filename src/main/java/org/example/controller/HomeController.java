@@ -15,6 +15,7 @@ public class HomeController {
     @FXML private TableColumn<MyGroup, String> gameColumn;
     @FXML private TableColumn<MyGroup, String> roleColumn;
     @FXML private Button showTerminyButton;
+    @FXML private Button membersButton;
 
     @FXML
     void initialize() {
@@ -23,6 +24,9 @@ public class HomeController {
         roleColumn.setCellValueFactory(row ->
                 new ReadOnlyStringWrapper(row.getValue().admin() ? "Správca" : "Člen"));
         showTerminyButton.disableProperty().bind(
+                myGroupsTableView.getSelectionModel().selectedItemProperty().isNull());
+
+        membersButton.disableProperty().bind(
                 myGroupsTableView.getSelectionModel().selectedItemProperty().isNull());
 
         Integer userId = Main.getSignedInUserId();
@@ -37,6 +41,15 @@ public class HomeController {
         Integer userId = Main.getSignedInUserId();
         if (group != null && userId != null) {
             Main.showTerminy(group.groupId(), userId, group.admin());
+        }
+    }
+
+    @FXML
+    void showMembers() throws Exception {
+        MyGroup group = myGroupsTableView.getSelectionModel().getSelectedItem();
+        Integer userId = Main.getSignedInUserId();
+        if (group != null && userId != null) {
+            Main.showMembers(group.groupId(), group.name(), userId);
         }
     }
 

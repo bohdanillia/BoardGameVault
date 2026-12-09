@@ -6,6 +6,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.example.controller.TerminyController;
+import org.example.controller.MembersController;
 import org.example.dao.DaoFactory;
 
 public class Main extends Application {
@@ -41,6 +42,14 @@ public class Main extends Application {
         Parent root = loader.load();
         TerminyController controller = loader.getController();
         controller.showGroup(groupId, userId, admin);
+        stage.setScene(new Scene(root));
+    }
+
+    public static void showMembers(int groupId, String name, int userId) throws Exception {
+        var loader = new FXMLLoader(Main.class.getResource("/fxml/members.fxml"));
+        Parent root = loader.load();
+        MembersController controller = loader.getController();
+        controller.showGroup(groupId, name, userId);
         stage.setScene(new Scene(root));
     }
 

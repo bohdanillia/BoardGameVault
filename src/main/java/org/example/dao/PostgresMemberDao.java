@@ -47,4 +47,21 @@ public class PostgresMemberDao implements MemberDao {
     public void addAdmin(int userId, int groupId) {
         jdbc.update("INSERT INTO member (user_id, group_id, is_admin) VALUES (?, ?, TRUE)", userId, groupId);
     }
+
+    @Override
+    public List<MemberDetails> findDetailsByGroupId(int groupId) {
+        return jdbc.query("""
+                SELECT m.user_id, u.name, m.is_admin
+                FROM member m JOIN "user" u ON u.id = m.user_id
+                WHERE m.group_id = ?
+                ORDER BY m.is_admin DESC, u.name, m.user_id
+                """, (row, number) -> new MemberDetails(
+                row.getInt("user_id"), row.getString("name"), row.getBoolean("is_admin")), groupId);
+    }
+
+    @Override
+    public boolean removeRegularMember(int userId, int groupId) {
+        return jdbc.update("DELETE FROM member WHERE user_id = ? AND group_id = ? AND NOT is_admin",
+                userId, groupId) == 1;
+    }
 }

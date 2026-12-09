@@ -28,6 +28,7 @@
     </TableView>
     <HBox spacing="8">
         <Button fx:id="showTerminyButton" onAction="#showTerminy" text="Zobraziť termíny"/>
+        <Button fx:id="membersButton" onAction="#showMembers" text="Členovia"/>
         <Button onAction="#groupSearchButtonOnAction" text="Hľadať skupiny"/>
         <Button onAction="#openNewGroup" text="Nová skupina"/>
         <Button onAction="#logout" text="Odhlásiť sa"/>
