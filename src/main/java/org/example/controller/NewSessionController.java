@@ -3,8 +3,6 @@ package org.example.controller;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
-import java.util.Arrays;
-import java.util.Locale;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
@@ -30,12 +28,12 @@ public class NewSessionController {
     @FXML private TextField venueNameField;
     @FXML private TextField addressField;
     @FXML private TextField cityField;
-    @FXML private TextField countryField;
+    @FXML private ComboBox<CountryOption> countryComboBox;
     @FXML private GridPane newVenueForm;
 
     @FXML
     private void initialize() {
-        CountrySuggestions.attach(countryField);
+        countryComboBox.getItems().setAll(CountryOption.COUNTRIES);
         var venueDao = new VenueDao(DaoFactory.INSTANCE.getJdbcTemplate());
         for (Venue venue : venueDao.findAll()) {
             venueComboBox.getItems().add(new VenueOption(venue));
@@ -81,19 +79,12 @@ public class NewSessionController {
                 String name = venueNameField.getText().strip();
                 String address = addressField.getText().strip();
                 String city = cityField.getText().strip();
-                String country = countryField.getText().strip();
-                if (name.isEmpty() || address.isEmpty() || city.isEmpty() || country.isEmpty()) {
+                CountryOption country = countryComboBox.getValue();
+                if (name.isEmpty() || address.isEmpty() || city.isEmpty() || country == null) {
                     showError("Vyplňte všetky údaje o novom mieste.");
                     return;
                 }
-                String countryCode = Arrays.stream(Locale.getISOCountries())
-                        .filter(code -> Venue.countryName(code).equalsIgnoreCase(country))
-                        .findFirst().orElse(null);
-                if (countryCode == null) {
-                    showError("Zadajte názov krajiny.");
-                    return;
-                }
-                createdSessionId = sessionDao.createWithNewVenue(groupId, startsAt, name, address, city, countryCode);
+                createdSessionId = sessionDao.createWithNewVenue(groupId, startsAt, name, address, city, country.code());
             } else {
                 createdSessionId = sessionDao.create(groupId, option.venue().id(), startsAt);
             }

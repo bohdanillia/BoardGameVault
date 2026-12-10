@@ -1,7 +1,6 @@
 package org.example.controller;
 
 import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -15,7 +14,6 @@ import org.example.entity.GameGroupSearchResult;
 
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 public class GroupSearchController {
@@ -24,7 +22,7 @@ public class GroupSearchController {
 
     @FXML private ComboBox<String> categoryComboBox;
     @FXML private TextField cityTextField;
-    @FXML private ComboBox<String> countryComboBox;
+    @FXML private ComboBox<CountryOption> countryComboBox;
     @FXML private TextField addressTextField;
     @FXML private TableView<GameGroupSearchResult> mygroupsTableView;
     @FXML private Button showTerminyButton;
@@ -36,7 +34,9 @@ public class GroupSearchController {
 
     @FXML
     void initialize() {
-        initializeCountrySearch();
+        countryComboBox.getItems().add(new CountryOption("", "Všetky krajiny"));
+        countryComboBox.getItems().addAll(CountryOption.COUNTRIES);
+        countryComboBox.getSelectionModel().selectFirst();
         categoryComboBox.getItems().add(ALL_CATEGORIES);
         for (var category : DaoFactory.INSTANCE.getGameCategoryDao().findAll()) {
             categoryIds.put(category.name(), category.id());
@@ -58,29 +58,11 @@ public class GroupSearchController {
         searchButtonOnAction();
     }
 
-    private void initializeCountrySearch() {
-        countryComboBox.setItems(FXCollections.observableArrayList(CountrySuggestions.COUNTRIES));
-        countryComboBox.getEditor().textProperty().addListener((observable, oldText, newText) -> {
-            if (newText.equals(countryComboBox.getValue())) {
-                return;
-            }
-            countryComboBox.setValue(newText);
-            String query = newText.strip().toLowerCase(Locale.ROOT);
-            var matches = CountrySuggestions.COUNTRIES.stream()
-                    .filter(name -> name.toLowerCase(Locale.ROOT).contains(query))
-                    .toList();
-            countryComboBox.setItems(FXCollections.observableArrayList(matches));
-            if (countryComboBox.isFocused()) {
-                countryComboBox.show();
-            }
-        });
-    }
-
     @FXML
     void searchButtonOnAction() {
         Integer categoryId = categoryIds.get(categoryComboBox.getValue());
         var results = DaoFactory.INSTANCE.getGameGroupDao().search(categoryId, cityTextField.getText(),
-                countryComboBox.getEditor().getText(), addressTextField.getText());
+                countryComboBox.getValue().code(), addressTextField.getText());
         mygroupsTableView.getItems().setAll(results);
     }
 

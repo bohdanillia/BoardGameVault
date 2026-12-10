@@ -2,14 +2,11 @@ package org.example.dao;
 
 import org.example.entity.GameGroup;
 import org.example.entity.GameGroupSearchResult;
-import org.example.entity.Venue;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 public class PostgresGameGroupDao implements GameGroupDao {
     private final JdbcOperations jdbc;
@@ -50,7 +47,7 @@ public class PostgresGameGroupDao implements GameGroupDao {
             WHERE game_session.starts_at > LOCALTIMESTAMP
               AND game_group.category_id = COALESCE(?, game_group.category_id)
               AND venue.city ILIKE ?
-              AND (? = '' OR venue.country_code = ANY (?::text[]))
+              AND (? = '' OR venue.country_code = ?)
               AND venue.address ILIKE ?
             ORDER BY game_group.id, game_session.starts_at, game_session.id
             """;
@@ -63,13 +60,8 @@ public class PostgresGameGroupDao implements GameGroupDao {
                         row.getObject("starts_at", LocalDateTime.class),
                         row.getString("address")
                 );
-        String countryName = country.strip().toLowerCase(Locale.ROOT);
-        String[] countryCodes = Arrays.stream(Locale.getISOCountries())
-                .filter(code -> code.equalsIgnoreCase(countryName)
-                        || Venue.countryName(code).toLowerCase(Locale.ROOT).contains(countryName))
-                .toArray(String[]::new);
         return jdbc.query(sql, mapper, categoryId, "%" + city.strip() + "%",
-                countryName, countryCodes, "%" + address.strip() + "%");
+                country, country, "%" + address.strip() + "%");
     }
 
     @Override
