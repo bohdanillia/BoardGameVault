@@ -4,6 +4,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 public final class DaoFactory {
+    // одна фабрика на всю апку
     public static final DaoFactory INSTANCE = new DaoFactory();
 
     private final HikariDataSource pool;
@@ -16,11 +17,13 @@ public final class DaoFactory {
     private final SessionPlayerDao sessionPlayerDao;
 
     private DaoFactory() {
+        // шоб не відкривати нове підключення на кожен запит
         pool = new HikariDataSource();
         pool.setJdbcUrl("jdbc:postgresql://127.0.0.1:15432/boardgamevault");
         pool.setUsername("boardgame");
         pool.setPassword("boardgame_dev");
         pool.setMaximumPoolSize(5);
+        // JdbcTemplate бере підключення з пула
         jdbcTemplate = new JdbcTemplate(pool);
         userDao = new PostgresUserDao(jdbcTemplate);
         gameGroupDao = new PostgresGameGroupDao(jdbcTemplate);

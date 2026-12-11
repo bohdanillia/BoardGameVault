@@ -22,15 +22,16 @@
         <Button text="Rebríček" onAction="#openLeaderboard" />
     </HBox>
     <TextField fx:id="addressFilter" promptText="Filtrovať podľa adresy" />
+    <!-- таблиця росте разом з вікном -->
     <TableView fx:id="sessionsTable" VBox.vgrow="ALWAYS">
         <columnResizePolicy>
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
         </columnResizePolicy>
         <columns>
-            <TableColumn fx:id="dateColumn" text="Dátum a čas" prefWidth="170.0" />
-            <TableColumn fx:id="addressColumn" text="Adresa, mesto, krajina" prefWidth="260.0" />
-            <TableColumn fx:id="playersColumn" text="Hráči" prefWidth="85.0" />
-            <TableColumn fx:id="winnerColumn" text="Víťaz" prefWidth="140.0" />
+            <TableColumn fx:id="dateColumn" text="Dátum a čas" prefWidth="170.0" sortable="false" />
+            <TableColumn fx:id="addressColumn" text="Adresa, mesto, krajina" prefWidth="260.0" sortable="false" />
+            <TableColumn fx:id="playersColumn" text="Hráči" prefWidth="85.0" sortable="false" />
+            <TableColumn fx:id="winnerColumn" text="Víťaz" prefWidth="140.0" sortable="false" />
         </columns>
     </TableView>
     <FlowPane hgap="8" vgap="8">

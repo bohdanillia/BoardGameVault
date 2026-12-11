@@ -13,6 +13,7 @@ public class PostgresVenueDao implements VenueDao {
 
     @Override
     public List<Venue> findAll() {
+        // з кожного рядка бази робим одне місце
         return jdbcTemplate.query(
                 "SELECT id, name, address, city, country_code FROM venue ORDER BY id",
                 (row, rowNumber) -> new Venue(
@@ -25,6 +26,7 @@ public class PostgresVenueDao implements VenueDao {
 
     @Override
     public int create(String name, String address, String city, String countryCode) {
+        // ID нового місця потім піде в термін
         return jdbcTemplate.queryForObject("""
                 INSERT INTO venue (name, address, city, country_code)
                 VALUES (?, ?, ?, ?)

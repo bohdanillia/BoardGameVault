@@ -4,7 +4,6 @@ import java.util.List;
 import org.example.entity.SessionPlayer;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 public class PostgresSessionPlayerDao implements SessionPlayerDao {
@@ -14,7 +13,6 @@ public class PostgresSessionPlayerDao implements SessionPlayerDao {
     public PostgresSessionPlayerDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbcTemplate.getDataSource()));
-        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
     }
 
     @Override
@@ -30,6 +28,7 @@ public class PostgresSessionPlayerDao implements SessionPlayerDao {
 
     @Override
     public List<PlayerChoice> findPlayersForPastSession(int sessionId) {
+        // підтягуєм гравців для вибору переможця
         return jdbcTemplate.query("""
                 SELECT u.id, u.name
                 FROM session_player p
@@ -42,14 +41,15 @@ public class PostgresSessionPlayerDao implements SessionPlayerDao {
 
     @Override
     public boolean signUp(int sessionId, int userId) {
-        return Boolean.TRUE.equals(transaction.execute(status -> {
-            // Signup and member removal take turns for the same group.
+        return transaction.execute(status -> {
+            // блокуєм групу, шоб запис і видалення учасника йшли по черзі
             jdbcTemplate.queryForList("""
                     SELECT g.id FROM game_group g
                     JOIN game_session s ON s.group_id = g.id
                     WHERE s.id = ? FOR UPDATE OF g
                     """, Integer.class, sessionId);
 
+            // записуєм члена групи, якшо на майбутньому терміні є місце і він ще не записаний
             return jdbcTemplate.update("""
                     INSERT INTO session_player (session_id, user_id)
                     SELECT s.id, m.user_id
@@ -61,7 +61,7 @@ public class PostgresSessionPlayerDao implements SessionPlayerDao {
                       AND (SELECT count(*) FROM session_player p WHERE p.session_id = s.id) < g.max_players
                     ON CONFLICT (session_id, user_id) DO NOTHING
                     """, sessionId, userId) == 1;
-        }));
+        });
     }
 
     @Override
