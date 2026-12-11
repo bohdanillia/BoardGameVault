@@ -6,6 +6,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import org.example.Main;
 import org.example.dao.DaoFactory;
+import org.example.entity.GameCategory;
 import org.example.entity.GameGroup;
 import org.example.service.GroupCreationService;
 import org.springframework.dao.DataAccessException;
@@ -27,9 +28,14 @@ public class NewGroupController {
 
     @FXML
     void initialize() {
-        for (var category : daoFactory.getGameCategoryDao().findAll()) {
-            categoryComboBox.getItems().add(category.name());
-            categoryIds.put(category.name(), category.id());
+        var idsByName = daoFactory.getGameGroupDao().findCategoryIdsByName();
+        for (GameCategory category : GameCategory.values()) {
+            String name = category.gameCategoryName();
+            Integer id = idsByName.get(name);
+            if (id != null) {
+                categoryComboBox.getItems().add(name);
+                categoryIds.put(name, id);
+            }
         }
     }
 

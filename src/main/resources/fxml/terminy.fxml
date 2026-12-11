@@ -6,6 +6,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -22,6 +23,9 @@
     </HBox>
     <TextField fx:id="addressFilter" promptText="Filtrovať podľa adresy" />
     <TableView fx:id="sessionsTable" VBox.vgrow="ALWAYS">
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <TableColumn fx:id="dateColumn" text="Dátum a čas" prefWidth="170.0" />
             <TableColumn fx:id="addressColumn" text="Adresa, mesto, krajina" prefWidth="260.0" />
@@ -29,13 +33,13 @@
             <TableColumn fx:id="winnerColumn" text="Víťaz" prefWidth="140.0" />
         </columns>
     </TableView>
-    <HBox spacing="8.0">
+    <FlowPane hgap="8" vgap="8">
         <Button fx:id="signUpButton" text="Prihlásiť sa na termín" onAction="#signUp" />
         <Button fx:id="withdrawButton" text="Odhlásiť sa z termínu" onAction="#withdraw" />
-    </HBox>
-    <HBox fx:id="adminActions" spacing="8.0">
+    </FlowPane>
+    <FlowPane fx:id="adminActions" hgap="8" vgap="8">
         <Button text="Nový termín" onAction="#openNewSession" />
         <Button fx:id="deleteSessionButton" text="Zmazať termín" onAction="#deleteSession" />
         <Button fx:id="recordWinnerButton" text="Zapísať víťaza" onAction="#recordWinner" />
-    </HBox>
+    </FlowPane>
 </VBox>

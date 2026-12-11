@@ -11,7 +11,8 @@ import org.springframework.dao.DataAccessException;
 
 public class MembersController {
     private final DaoFactory dao = DaoFactory.INSTANCE;
-    private final GroupMembershipService service = new GroupMembershipService(dao);
+    private final GroupMembershipService service = new GroupMembershipService(
+            dao.getJdbcTemplate(), dao.getGameGroupDao(), dao.getMemberDao());
     private int groupId;
     private int userId;
 

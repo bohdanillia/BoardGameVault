@@ -2,31 +2,8 @@ package org.example.dao;
 
 import java.util.List;
 import org.example.entity.Venue;
-import org.springframework.jdbc.core.JdbcTemplate;
 
-public class VenueDao {
-    private final JdbcTemplate jdbcTemplate;
-
-    public VenueDao(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
-
-    public List<Venue> findAll() {
-        return jdbcTemplate.query(
-                "SELECT id, name, address, city, country_code FROM venue ORDER BY id",
-                (row, rowNumber) -> new Venue(
-                        row.getInt("id"),
-                        row.getString("name"),
-                        row.getString("address"),
-                        row.getString("city"),
-                        row.getString("country_code")));
-    }
-
-    public int create(String name, String address, String city, String countryCode) {
-        return jdbcTemplate.queryForObject("""
-                INSERT INTO venue (name, address, city, country_code)
-                VALUES (?, ?, ?, ?)
-                RETURNING id
-                """, Integer.class, name, address, city, countryCode);
-    }
+public interface VenueDao {
+    List<Venue> findAll();
+    int create(String name, String address, String city, String countryCode);
 }

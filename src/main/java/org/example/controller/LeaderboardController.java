@@ -7,7 +7,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import org.example.dao.DaoFactory;
-import org.example.dao.GameSessionDao;
 import org.example.dao.GameSessionDao.LeaderboardEntry;
 
 public class LeaderboardController {
@@ -31,7 +30,7 @@ public class LeaderboardController {
     }
 
     public void showGroup(int groupId) {
-        var sessionDao = new GameSessionDao(DaoFactory.INSTANCE.getJdbcTemplate());
+        var sessionDao = DaoFactory.INSTANCE.getGameSessionDao();
         leaderboardTable.getItems().setAll(sessionDao.findLeaderboardByGroupId(groupId));
     }
 

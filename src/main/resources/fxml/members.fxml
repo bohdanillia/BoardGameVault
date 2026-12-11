@@ -5,7 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox prefHeight="400" prefWidth="720" spacing="12"
@@ -17,15 +17,18 @@
 
     <Label fx:id="title" style="-fx-font-size: 24px; -fx-font-weight: bold;" text="Členovia"/>
     <TableView fx:id="membersTable" VBox.vgrow="ALWAYS">
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+        </columnResizePolicy>
         <columns>
             <TableColumn fx:id="nameColumn" text="Meno" prefWidth="430"/>
             <TableColumn fx:id="roleColumn" text="Rola" prefWidth="200"/>
         </columns>
     </TableView>
-    <HBox spacing="8">
+    <FlowPane hgap="8" vgap="8">
         <Button fx:id="removeButton" onAction="#removeMember" text="Odstrániť člena"/>
         <Button fx:id="leaveButton" onAction="#leaveGroup" text="Opustiť skupinu"/>
         <Button fx:id="deleteButton" onAction="#deleteGroup" text="Zmazať skupinu"/>
         <Button onAction="#back" text="Späť"/>
-    </HBox>
+    </FlowPane>
 </VBox>

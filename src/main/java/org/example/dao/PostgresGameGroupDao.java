@@ -6,13 +6,26 @@ import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class PostgresGameGroupDao implements GameGroupDao {
     private final JdbcOperations jdbc;
 
     public PostgresGameGroupDao(JdbcOperations jdbc) {
         this.jdbc = jdbc;
+    }
+
+    @Override
+    public Map<String, Integer> findCategoryIdsByName() {
+        return jdbc.query("SELECT id, name FROM game_category", rows -> {
+            Map<String, Integer> ids = new HashMap<>();
+            while (rows.next()) {
+                ids.put(rows.getString("name"), rows.getInt("id"));
+            }
+            return ids;
+        });
     }
 
     @Override
@@ -42,13 +55,16 @@ public class PostgresGameGroupDao implements GameGroupDao {
                    game_group.id, game_group.name, game_group.game,
                    game_session.starts_at, venue.address
             FROM game_group
-            JOIN game_session ON game_group.id = game_session.group_id
-            JOIN venue ON game_session.venue_id = venue.id
-            WHERE game_session.starts_at > LOCALTIMESTAMP
-              AND game_group.category_id = COALESCE(?, game_group.category_id)
-              AND venue.city ILIKE ?
-              AND (? = '' OR venue.country_code = ?)
-              AND venue.address ILIKE ?
+            LEFT JOIN game_session ON game_group.id = game_session.group_id
+                                  AND game_session.starts_at > LOCALTIMESTAMP
+            LEFT JOIN venue ON game_session.venue_id = venue.id
+            WHERE game_group.category_id = COALESCE(?, game_group.category_id)
+              AND (? OR (
+                   game_session.id IS NOT NULL
+                   AND venue.city ILIKE ?
+                   AND (? = '' OR venue.country_code = ?)
+                   AND venue.address ILIKE ?
+              ))
             ORDER BY game_group.id, game_session.starts_at, game_session.id
             """;
 
@@ -60,7 +76,8 @@ public class PostgresGameGroupDao implements GameGroupDao {
                         row.getObject("starts_at", LocalDateTime.class),
                         row.getString("address")
                 );
-        return jdbc.query(sql, mapper, categoryId, "%" + city.strip() + "%",
+        boolean noFilters = categoryId == null && city.isBlank() && country.isBlank() && address.isBlank();
+        return jdbc.query(sql, mapper, categoryId, noFilters, "%" + city.strip() + "%",
                 country, country, "%" + address.strip() + "%");
     }
 

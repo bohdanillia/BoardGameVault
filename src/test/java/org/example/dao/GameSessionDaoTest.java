@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GameSessionDaoTest {
     @Test
     void readsSessionAtMedickaFromPostgres() {
-        var dao = new GameSessionDao(PostgresTestFixture.JDBC);
+        var dao = new PostgresGameSessionDao(PostgresTestFixture.JDBC);
         var session = dao.findDetailsByGroupId(1).stream()
                 .filter(item -> item.address().equals("Medická 6, Košice"))
                 .findFirst()
@@ -28,7 +28,7 @@ class GameSessionDaoTest {
     @Test
     void savesSessionsWithExistingAndNewVenues() {
         var jdbc = PostgresTestFixture.JDBC;
-        var dao = new GameSessionDao(jdbc);
+        var dao = new PostgresGameSessionDao(jdbc);
         var startsAt = LocalDateTime.of(2026, 12, 24, 18, 0);
         String venueName = "Test venue";
         int existingSessionId = dao.create(1, 3, startsAt);
@@ -49,7 +49,7 @@ class GameSessionDaoTest {
     @Test
     void rollsBackNewVenueWhenSessionCannotBeSaved() {
         var jdbc = PostgresTestFixture.JDBC;
-        var dao = new GameSessionDao(jdbc);
+        var dao = new PostgresGameSessionDao(jdbc);
         var startsAt = LocalDateTime.of(2026, 12, 24, 18, 0);
         String venueName = "Rolled back test venue";
 
@@ -62,8 +62,8 @@ class GameSessionDaoTest {
     @Test
     void recordsWinnerOnlyForSignedUpPlayerOfPastSession() {
         var jdbc = PostgresTestFixture.JDBC;
-        var sessions = new GameSessionDao(jdbc);
-        var players = new SessionPlayerDao(jdbc);
+        var sessions = new PostgresGameSessionDao(jdbc);
+        var players = new PostgresSessionPlayerDao(jdbc);
         var now = LocalDateTime.now();
         int pastSession = sessions.create(1, 3, now.minusDays(2));
         Integer futureSession = null;
@@ -91,7 +91,7 @@ class GameSessionDaoTest {
     @Test
     void leaderboardCountsOnlyPastSessionsWithRecordedWinners() {
         var jdbc = PostgresTestFixture.JDBC;
-        var dao = new GameSessionDao(jdbc);
+        var dao = new PostgresGameSessionDao(jdbc);
         var now = LocalDateTime.now();
         int pastSession = dao.create(1, 3, now.minusDays(2));
         Integer futureSession = null;

@@ -2,67 +2,14 @@ package org.example.dao;
 
 import java.util.List;
 import org.example.entity.SessionPlayer;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.support.TransactionTemplate;
 
-public class SessionPlayerDao {
-    private final JdbcTemplate jdbcTemplate;
-    private final TransactionTemplate transaction;
+public interface SessionPlayerDao {
+    List<SessionPlayer> findBySessionId(int sessionId);
+    List<PlayerChoice> findPlayersForPastSession(int sessionId);
+    boolean signUp(int sessionId, int userId);
+    boolean withdraw(int sessionId, int userId);
 
-    public SessionPlayerDao(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-        transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbcTemplate.getDataSource()));
-        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
-    }
-
-    public List<SessionPlayer> findBySessionId(int sessionId) {
-        return jdbcTemplate.query(
-                "SELECT id, session_id, user_id FROM session_player WHERE session_id = ? ORDER BY id",
-                (row, rowNumber) -> new SessionPlayer(
-                        row.getInt("id"),
-                        row.getInt("session_id"),
-                        row.getInt("user_id")),
-                sessionId);
-    }
-
-    public List<PlayerChoice> findPlayersForPastSession(int sessionId) {
-        return jdbcTemplate.query("""
-                SELECT u.id, u.name
-                FROM session_player p
-                JOIN "user" u ON u.id = p.user_id
-                JOIN game_session s ON s.id = p.session_id
-                WHERE s.id = ? AND s.starts_at < LOCALTIMESTAMP
-                ORDER BY u.name, u.id
-                """, (row, rowNumber) -> new PlayerChoice(row.getInt("id"), row.getString("name")), sessionId);
-    }
-
-    public boolean signUp(int sessionId, int userId) {
-        return Boolean.TRUE.equals(transaction.execute(status -> {
-            // Lock the session so only one signup at a time can check its available places.
-            jdbcTemplate.queryForList(
-                    "SELECT id FROM game_session WHERE id = ? FOR UPDATE", Integer.class, sessionId);
-
-            return jdbcTemplate.update("""
-                    INSERT INTO session_player (session_id, user_id)
-                    SELECT s.id, m.user_id
-                    FROM game_session s
-                    JOIN game_group g ON g.id = s.group_id
-                    JOIN member m ON m.group_id = g.id
-                    WHERE s.id = ? AND m.user_id = ?
-                      AND (SELECT count(*) FROM session_player p WHERE p.session_id = s.id) < g.max_players
-                    ON CONFLICT (session_id, user_id) DO NOTHING
-                    """, sessionId, userId) == 1;
-        }));
-    }
-
-    public boolean withdraw(int sessionId, int userId) {
-        return jdbcTemplate.update(
-                "DELETE FROM session_player WHERE session_id = ? AND user_id = ?", sessionId, userId) == 1;
-    }
-
-    public record PlayerChoice(int userId, String name) {
+    record PlayerChoice(int userId, String name) {
         @Override
         public String toString() {
             return name + " (#" + userId + ")";

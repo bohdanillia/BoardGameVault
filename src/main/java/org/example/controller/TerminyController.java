@@ -21,7 +21,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Main;
@@ -29,13 +29,12 @@ import org.example.dao.DaoFactory;
 import org.example.dao.GameSessionDao;
 import org.example.dao.GameSessionDao.SessionDetails;
 import org.example.dao.SessionPlayerDao;
-import org.example.entity.Venue;
 
 public class TerminyController {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd. MM. yyyy HH:mm");
 
-    private final GameSessionDao sessionDao = new GameSessionDao(DaoFactory.INSTANCE.getJdbcTemplate());
-    private final SessionPlayerDao sessionPlayerDao = new SessionPlayerDao(DaoFactory.INSTANCE.getJdbcTemplate());
+    private final GameSessionDao sessionDao = DaoFactory.INSTANCE.getGameSessionDao();
+    private final SessionPlayerDao sessionPlayerDao = DaoFactory.INSTANCE.getSessionPlayerDao();
     private final ObservableList<SessionDetails> sessions = FXCollections.observableArrayList();
     private int groupId;
     private int userId;
@@ -52,7 +51,7 @@ public class TerminyController {
     @FXML private Button withdrawButton;
     @FXML private Button deleteSessionButton;
     @FXML private Button recordWinnerButton;
-    @FXML private HBox adminActions;
+    @FXML private FlowPane adminActions;
 
     @FXML
     private void initialize() {
@@ -80,7 +79,7 @@ public class TerminyController {
     }
 
     private String displayAddress(SessionDetails session) {
-        return session.address() + ", " + Venue.countryName(session.countryCode());
+        return session.address() + ", " + session.countryCode();
     }
 
     public void showGroup(int groupId, int userId, boolean admin) {
@@ -106,7 +105,7 @@ public class TerminyController {
                     .anyMatch(player -> player.userId() == userId);
             String message = alreadySignedUp
                     ? "Na tento termín už ste prihlásený."
-                    : "Na prihlásenie musíte byť členom skupiny a na termíne musí byť voľné miesto.";
+                    : "Na prihlásenie musíte byť členom skupiny a na budúcom termíne musí byť voľné miesto.";
             new Alert(Alert.AlertType.INFORMATION, message).showAndWait();
         }
     }
@@ -120,7 +119,7 @@ public class TerminyController {
         boolean withdrawn = sessionPlayerDao.withdraw(session.id(), userId);
         reloadSessions(session.id());
         if (!withdrawn) {
-            new Alert(Alert.AlertType.INFORMATION, "Na tento termín nie ste prihlásený.").showAndWait();
+            new Alert(Alert.AlertType.INFORMATION, "Odhlásiť sa môžete iba z budúceho termínu, na ktorý ste prihlásený.").showAndWait();
         }
     }
 

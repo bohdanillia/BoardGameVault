@@ -3,6 +3,7 @@ package org.example.controller;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.Locale;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
@@ -10,8 +11,6 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import org.example.dao.DaoFactory;
-import org.example.dao.GameSessionDao;
-import org.example.dao.VenueDao;
 import org.example.entity.Venue;
 import org.springframework.dao.DataAccessException;
 import org.springframework.transaction.TransactionException;
@@ -28,13 +27,13 @@ public class NewSessionController {
     @FXML private TextField venueNameField;
     @FXML private TextField addressField;
     @FXML private TextField cityField;
-    @FXML private ComboBox<CountryOption> countryComboBox;
+    @FXML private ComboBox<String> countryComboBox;
     @FXML private GridPane newVenueForm;
 
     @FXML
     private void initialize() {
-        countryComboBox.getItems().setAll(CountryOption.COUNTRIES);
-        var venueDao = new VenueDao(DaoFactory.INSTANCE.getJdbcTemplate());
+        countryComboBox.getItems().setAll(Locale.getISOCountries());
+        var venueDao = DaoFactory.INSTANCE.getVenueDao();
         for (Venue venue : venueDao.findAll()) {
             venueComboBox.getItems().add(new VenueOption(venue));
         }
@@ -73,18 +72,18 @@ public class NewSessionController {
             return;
         }
 
-        var sessionDao = new GameSessionDao(DaoFactory.INSTANCE.getJdbcTemplate());
+        var sessionDao = DaoFactory.INSTANCE.getGameSessionDao();
         try {
             if (option == NEW_VENUE) {
                 String name = venueNameField.getText().strip();
                 String address = addressField.getText().strip();
                 String city = cityField.getText().strip();
-                CountryOption country = countryComboBox.getValue();
+                String country = countryComboBox.getValue();
                 if (name.isEmpty() || address.isEmpty() || city.isEmpty() || country == null) {
                     showError("Vyplňte všetky údaje o novom mieste.");
                     return;
                 }
-                createdSessionId = sessionDao.createWithNewVenue(groupId, startsAt, name, address, city, country.code());
+                createdSessionId = sessionDao.createWithNewVenue(groupId, startsAt, name, address, city, country);
             } else {
                 createdSessionId = sessionDao.create(groupId, option.venue().id(), startsAt);
             }
@@ -113,7 +112,7 @@ public class NewSessionController {
                 return "+ Pridať nové miesto";
             }
             return venue.name() + " – " + venue.address() + ", " + venue.city() + ", "
-                    + Venue.countryName(venue.countryCode());
+                    + venue.countryCode();
         }
     }
 }

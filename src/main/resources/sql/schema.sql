@@ -74,13 +74,15 @@ VALUES ('Strategická'),
        ('Rodinná'),
        ('Kartová'),
        ('Párty'),
-       ('Kooperatívna');
+       ('Kooperatívna'),
+       ('Iné');
 
+-- Demo accounts use the password demo1234. Only BCrypt hashes are stored.
 INSERT INTO "user" (email, name, password_hash)
-VALUES ('illia@example.com', 'Illia', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.'),
-       ('jana@example.com', 'Jana', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.'),
-       ('pavlo@example.com', 'Pavlo', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.'),
-       ('marek@example.com', 'Marek', '$2a$10$7EqJtq98hPqEX7fNZaFWoOhi5r3l/T3N4l4/n0d9yO2L8B2U6U4W.');
+VALUES ('illia@example.com', 'Illia', '$2a$10$8kl2R1nqjiCRwkcTzNhw6.8NaeE3j1WolV/wgwMSL/13aaxXO35uO'),
+       ('jana@example.com', 'Jana', '$2a$10$Gv11sfNXSPjt.yVQBTufwukiqUJffrXwerYVLgRT0l06DOe0KlnmK'),
+       ('pavlo@example.com', 'Pavlo', '$2a$10$yNzd7cp913.9aN5ac2SihePAhT3xv/F.JaAcjqLpuQeA3k54LANpi'),
+       ('marek@example.com', 'Marek', '$2a$10$m7kmuBGme9O83cuej78fLuB2fmH6m9VobuKrTt66BZSuBJBs2nW/G');
 
 INSERT INTO venue (name, address, city, country_code)
 VALUES ('Kaviareň Pri stole', 'Sadová 4', 'Košice', 'SK'),
@@ -101,7 +103,8 @@ INSERT INTO game_session (group_id, venue_id, starts_at, winner_id)
 VALUES (1, 2, '2026-10-29 18:00:00', 1),
        (1, 2, '2026-11-05 18:00:00', 2),
        (1, 1, '2026-11-12 18:00:00', 2),
-       (1, 3, '2026-12-17 18:00:00', NULL);
+       (1, 3, CURRENT_DATE + INTERVAL '7 days 18 hours', NULL),
+       (1, 2, (CURRENT_DATE - 1) + TIME '18:00', NULL);
 
 INSERT INTO session_player (session_id, user_id)
 VALUES (1, 1),
@@ -115,6 +118,8 @@ VALUES (1, 1),
        (3, 3),
        (4, 1),
        (4, 2),
-       (4, 4);
+       (4, 4),
+       (5, 1),
+       (5, 2);
 
 COMMIT;

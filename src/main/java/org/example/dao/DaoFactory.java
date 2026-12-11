@@ -8,10 +8,12 @@ public final class DaoFactory {
 
     private final HikariDataSource pool;
     private final JdbcTemplate jdbcTemplate;
-    private final GameCategoryDao gameCategoryDao;
     private final UserDao userDao;
     private final GameGroupDao gameGroupDao;
     private final MemberDao memberDao;
+    private final VenueDao venueDao;
+    private final GameSessionDao gameSessionDao;
+    private final SessionPlayerDao sessionPlayerDao;
 
     private DaoFactory() {
         pool = new HikariDataSource();
@@ -20,14 +22,12 @@ public final class DaoFactory {
         pool.setPassword("boardgame_dev");
         pool.setMaximumPoolSize(5);
         jdbcTemplate = new JdbcTemplate(pool);
-        gameCategoryDao = new PostgresGameCategoryDao(jdbcTemplate);
         userDao = new PostgresUserDao(jdbcTemplate);
         gameGroupDao = new PostgresGameGroupDao(jdbcTemplate);
         memberDao = new PostgresMemberDao(jdbcTemplate);
-    }
-
-    public GameCategoryDao getGameCategoryDao() {
-        return gameCategoryDao;
+        venueDao = new PostgresVenueDao(jdbcTemplate);
+        gameSessionDao = new PostgresGameSessionDao(jdbcTemplate);
+        sessionPlayerDao = new PostgresSessionPlayerDao(jdbcTemplate);
     }
 
     public UserDao getUserDao() {
@@ -40,6 +40,18 @@ public final class DaoFactory {
 
     public MemberDao getMemberDao() {
         return memberDao;
+    }
+
+    public VenueDao getVenueDao() {
+        return venueDao;
+    }
+
+    public GameSessionDao getGameSessionDao() {
+        return gameSessionDao;
+    }
+
+    public SessionPlayerDao getSessionPlayerDao() {
+        return sessionPlayerDao;
     }
 
     public JdbcTemplate getJdbcTemplate() {
