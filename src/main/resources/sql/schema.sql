@@ -30,8 +30,6 @@ CREATE TABLE game_group
     game         VARCHAR(255) NOT NULL,
     category_id  INTEGER      NOT NULL
         CONSTRAINT fk_game_group_category REFERENCES game_category (id) ON DELETE RESTRICT,
-    city         VARCHAR(120),
-    country_code CHAR(2),
     min_players  INTEGER      NOT NULL,
     max_players  INTEGER      NOT NULL
 );
@@ -47,6 +45,7 @@ CREATE TABLE member
     CONSTRAINT uq_member_user_group UNIQUE (user_id, group_id)
 );
 
+-- якшо видалити групу, її терміни теж зникнуть
 CREATE TABLE game_session
 (
     id        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -59,6 +58,7 @@ CREATE TABLE game_session
         CONSTRAINT fk_game_session_winner REFERENCES "user" (id) ON DELETE SET NULL
 );
 
+-- один юзер може записатись на термін тільки раз
 CREATE TABLE session_player
 (
     id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

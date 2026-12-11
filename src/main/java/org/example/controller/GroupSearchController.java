@@ -88,6 +88,7 @@ public class GroupSearchController {
             return;
         }
 
+        // дивимось, чи цей юзер адмін саме тут
         boolean admin = DaoFactory.INSTANCE.getMemberDao().findByGroupId(group.groupId()).stream()
                 .anyMatch(member -> member.userId() == userId && member.admin());
         Main.showTerminy(group.groupId(), userId, admin);

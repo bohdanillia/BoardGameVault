@@ -83,7 +83,8 @@ class PostgresMemberDaoTest {
         service.deleteGroup(groupId, 1);
 
         assertTrue(members.findByGroupId(groupId).isEmpty());
-        assertTrue(sessions.findByGroupId(groupId).isEmpty());
+        assertFalse(PostgresTestFixture.JDBC.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM game_session WHERE id = ?)", Boolean.class, sessionId));
         assertTrue(players.findBySessionId(sessionId).isEmpty());
     }
 }

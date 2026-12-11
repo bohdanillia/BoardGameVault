@@ -19,14 +19,12 @@ public class LeaderboardController {
 
     @FXML
     private void initialize() {
+        // розкидуєм статистику гравця по колонках
         rankColumn.setCellValueFactory(row -> new ReadOnlyIntegerWrapper(row.getValue().rank()));
         playerColumn.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().playerName()));
         gamesColumn.setCellValueFactory(row -> new ReadOnlyLongWrapper(row.getValue().gamesPlayed()));
         winsColumn.setCellValueFactory(row -> new ReadOnlyLongWrapper(row.getValue().wins()));
-        winPercentColumn.setCellValueFactory(row -> {
-            Integer percent = row.getValue().winPercent();
-            return new ReadOnlyStringWrapper(percent == null ? "–" : percent + " %");
-        });
+        winPercentColumn.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().winPercent() + " %"));
     }
 
     public void showGroup(int groupId) {
