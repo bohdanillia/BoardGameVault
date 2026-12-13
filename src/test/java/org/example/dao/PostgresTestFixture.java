@@ -11,8 +11,8 @@ final class PostgresTestFixture {
     private PostgresTestFixture() {
     }
 
+    // запускаєм тестову базу з нашою схемою і демоданими
     private static JdbcTemplate startPostgres() {
-        // запускаєм контейнер з нашою схемою і демоданими
         PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18")
                 .withInitScript("sql/schema.sql");
         postgres.start();

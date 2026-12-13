@@ -26,9 +26,9 @@ public class PostgresSessionPlayerDao implements SessionPlayerDao {
                 sessionId);
     }
 
+    // берем записаних гравців минулого терміну для вибору переможця
     @Override
     public List<PlayerChoice> findPlayersForPastSession(int sessionId) {
-        // підтягуєм гравців для вибору переможця
         return jdbcTemplate.query("""
                 SELECT u.id, u.name
                 FROM session_player p
@@ -42,14 +42,13 @@ public class PostgresSessionPlayerDao implements SessionPlayerDao {
     @Override
     public boolean signUp(int sessionId, int userId) {
         return transaction.execute(status -> {
-            // блокуєм групу, шоб запис і видалення учасника йшли по черзі
             jdbcTemplate.queryForList("""
                     SELECT g.id FROM game_group g
                     JOIN game_session s ON s.group_id = g.id
                     WHERE s.id = ? FOR UPDATE OF g
                     """, Integer.class, sessionId);
 
-            // записуєм члена групи, якшо на майбутньому терміні є місце і він ще не записаний
+            // записуєм члена групи, якшо є місце і він ще не записаний
             return jdbcTemplate.update("""
                     INSERT INTO session_player (session_id, user_id)
                     SELECT s.id, m.user_id

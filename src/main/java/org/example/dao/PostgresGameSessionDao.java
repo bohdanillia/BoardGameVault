@@ -13,9 +13,9 @@ public class PostgresGameSessionDao implements GameSessionDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    // збираєм дані для таблиці термінів, навіть якшо переможця ще нема
     @Override
     public List<SessionDetails> findDetailsByGroupId(int groupId) {
-        // підтягуєм терміни навіть якшо переможця ще нема
         return jdbcTemplate.query("""
                 SELECT s.id, s.starts_at, g.name AS group_name, g.max_players,
                        concat_ws(', ', v.address, v.city) AS address, v.country_code,
@@ -51,6 +51,7 @@ public class PostgresGameSessionDao implements GameSessionDao {
                 """, Integer.class, groupId, venueId, startsAt);
     }
 
+    // зберігаєм нове місце і термін в одній транзакції
     @Override
     public int createWithNewVenue(int groupId, LocalDateTime startsAt,
                                   String name, String address, String city, String countryCode) {
@@ -63,9 +64,9 @@ public class PostgresGameSessionDao implements GameSessionDao {
         });
     }
 
+    // видаляєм термін, якшо юзер адмін цієї групи
     @Override
     public boolean delete(int sessionId, int adminId) {
-        // видаляєм тільки якшо юзер адмін цієї групи
         return jdbcTemplate.update("""
                 DELETE FROM game_session s
                 WHERE s.id = ?
@@ -74,9 +75,9 @@ public class PostgresGameSessionDao implements GameSessionDao {
                 """, sessionId, adminId) == 1;
     }
 
+    // даєм адміну записати переможця з учасників минулого терміну
     @Override
     public boolean recordWinner(int sessionId, int winnerId, int adminId) {
-        // адмін вибирає переможця з тих, хто був записаний на минулий термін
         return jdbcTemplate.update("""
                 UPDATE game_session s
                 SET winner_id = p.user_id
@@ -88,9 +89,9 @@ public class PostgresGameSessionDao implements GameSessionDao {
                 """, sessionId, winnerId, adminId) == 1;
     }
 
+    // рахуєм ігри, перемоги і відсоток по минулих термінах з переможцем
     @Override
     public List<LeaderboardEntry> findLeaderboardByGroupId(int groupId) {
-        // рахуєм кожному ігри й перемоги тільки по минулих термінах з переможцем
         return jdbcTemplate.query("""
                 SELECT u.name, count(*) AS games_played,
                        count(*) FILTER (WHERE p.user_id = s.winner_id) AS wins,

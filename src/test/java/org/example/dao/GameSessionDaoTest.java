@@ -27,6 +27,7 @@ class GameSessionDaoTest {
         fail("No session at Medická 6");
     }
 
+    // провіряєм збереження терміну на готовому і новому місці
     @Test
     void savesSessionsWithExistingAndNewVenues() {
         var jdbc = PostgresTestFixture.JDBC;
@@ -36,7 +37,7 @@ class GameSessionDaoTest {
         int existingSessionId = dao.create(1, 3, startsAt);
         Integer newSessionId = null;
         try {
-            assertEquals(3, jdbc.queryForObject(
+            assertEquals(3, jdbc.queryForObject( // перевіряєм для місця яке існує
                     "SELECT venue_id FROM game_session WHERE id = ?", Integer.class, existingSessionId));
             newSessionId = dao.createWithNewVenue(1, startsAt, venueName, "Test 1", "Košice", "SK");
             assertEquals(venueName, jdbc.queryForObject("""
@@ -48,6 +49,7 @@ class GameSessionDaoTest {
         }
     }
 
+    // провіряєм, шо нове місце відкотиться, якшо термін не зберігся
     @Test
     void rollsBackNewVenueWhenSessionCannotBeSaved() {
         var jdbc = PostgresTestFixture.JDBC;
@@ -62,6 +64,7 @@ class GameSessionDaoTest {
                 "SELECT count(*) FROM venue WHERE name = ?", Integer.class, venueName));
     }
 
+    // провіряєм, хто і в якому терміні може записати переможця
     @Test
     void recordsWinnerOnlyForSignedUpPlayerOfPastSession() {
         var jdbc = PostgresTestFixture.JDBC;
@@ -97,6 +100,7 @@ class GameSessionDaoTest {
         }
     }
 
+    // провіряєм рейтинг до і після запису переможця
     @Test
     void leaderboardCountsOnlyPastSessionsWithRecordedWinners() {
         var jdbc = PostgresTestFixture.JDBC;

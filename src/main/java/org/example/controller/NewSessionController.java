@@ -32,6 +32,7 @@ public class NewSessionController {
     @FXML private ComboBox<String> countryComboBox;
     @FXML private GridPane newVenueForm;
 
+    // підтягуєм місця і настроюєм поля для нового місця
     @FXML
     private void initialize() {
         countryComboBox.getItems().setAll(Locale.getISOCountries());
@@ -57,6 +58,7 @@ public class NewSessionController {
         return saved;
     }
 
+    // провіряєм форму і зберігаєм термін на готовому або новому місці
     @FXML
     private void save() {
         int index = venueComboBox.getSelectionModel().getSelectedIndex();

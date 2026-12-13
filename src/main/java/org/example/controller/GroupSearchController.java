@@ -80,6 +80,7 @@ public class GroupSearchController {
         mygroupsTableView.getItems().setAll(results);
     }
 
+    // відкриваєм терміни вибраної групи з правами цього юзера
     @FXML
     void showTerminy() throws Exception {
         GameGroupSearchResult group = mygroupsTableView.getSelectionModel().getSelectedItem();

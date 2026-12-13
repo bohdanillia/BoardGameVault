@@ -37,10 +37,10 @@ public class Main extends Application {
         stage.setScene(new Scene(rootPane));
     }
 
+    // грузим екран термінів і передаєм в нього групу, юзера і його роль
     public static void showTerminy(int groupId, int userId, boolean admin) throws Exception {
         var loader = new FXMLLoader(Main.class.getResource("/fxml/terminy.fxml"));
         Parent root = loader.load();
-        // передаєм в терміни групу, юзера і чи він адмін
         TerminyController controller = loader.getController();
         controller.showGroup(groupId, userId, admin);
         stage.setScene(new Scene(root));

@@ -17,9 +17,9 @@ public class LeaderboardController {
     @FXML private TableColumn<LeaderboardEntry, Number> winsColumn;
     @FXML private TableColumn<LeaderboardEntry, String> winPercentColumn;
 
+    // розкидуєм статистику гравця по колонках
     @FXML
     private void initialize() {
-        // розкидуєм статистику гравця по колонках
         rankColumn.setCellValueFactory(row -> new ReadOnlyIntegerWrapper(row.getValue().rank()));
         playerColumn.setCellValueFactory(row -> new ReadOnlyStringWrapper(row.getValue().playerName()));
         gamesColumn.setCellValueFactory(row -> new ReadOnlyLongWrapper(row.getValue().gamesPlayed()));

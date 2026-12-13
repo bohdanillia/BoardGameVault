@@ -16,6 +16,7 @@ public final class DaoFactory {
     private final GameSessionDao gameSessionDao;
     private final SessionPlayerDao sessionPlayerDao;
 
+    // налаштовуєм один пул підключень для всіх DAO
     private DaoFactory() {
         // шоб не відкривати нове підключення на кожен запит
         pool = new HikariDataSource();

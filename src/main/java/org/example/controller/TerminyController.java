@@ -51,6 +51,7 @@ public class TerminyController {
     @FXML private Button recordWinnerButton;
     @FXML private HBox adminActions;
 
+    // настроюєм таблицю, фільтр і кнопки
     @FXML
     private void initialize() {
         // шо показуєм в кожній колонці
@@ -80,6 +81,7 @@ public class TerminyController {
         return session.address() + ", " + session.countryCode();
     }
 
+    // підтягуєм терміни групи і показуєм кнопки по ролі
     public void showGroup(int groupId, int userId, boolean admin) {
         this.groupId = groupId;
         this.userId = userId;
@@ -91,6 +93,7 @@ public class TerminyController {
         adminActions.setManaged(admin);
     }
 
+    // пробуєм записати юзера, обновляєм таблицю і показуєм меседж, якшо не вийшло
     @FXML
     private void signUp() {
         var session = sessionsTable.getSelectionModel().getSelectedItem();
@@ -109,6 +112,7 @@ public class TerminyController {
         }
     }
 
+    // пробуєм відписати юзера і обновляєм кількість гравців
     @FXML
     private void withdraw() {
         var session = sessionsTable.getSelectionModel().getSelectedItem();
@@ -123,6 +127,7 @@ public class TerminyController {
         sessions.setAll(sessionDao.findDetailsByGroupId(groupId));
     }
 
+    // питаєм підтвердження, тоді видаляєм вибраний термін
     @FXML
     private void deleteSession() {
         var session = sessionsTable.getSelectionModel().getSelectedItem();
@@ -138,6 +143,7 @@ public class TerminyController {
         reloadSessions();
     }
 
+    // даєм вибрати переможця з тих, хто був записаний на минулий термін
     @FXML
     private void recordWinner() {
         var session = sessionsTable.getSelectionModel().getSelectedItem();
@@ -164,6 +170,7 @@ public class TerminyController {
         reloadSessions();
     }
 
+    // відкриваєм форму нового терміну для цієї групи
     @FXML
     private void openNewSession() throws IOException {
         var loader = new FXMLLoader(Main.class.getResource("/fxml/newsession.fxml"));
@@ -177,6 +184,7 @@ public class TerminyController {
         }
     }
 
+    // відкриваєм рейтинг саме цієї групи
     @FXML
     private void openLeaderboard() throws IOException {
         var loader = new FXMLLoader(Main.class.getResource("/fxml/leaderboard.fxml"));
