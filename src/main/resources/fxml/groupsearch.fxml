@@ -9,7 +9,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 
@@ -39,9 +39,6 @@
          </children>
       </GridPane>
       <TableView fx:id="mygroupsTableView" prefHeight="200.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
-        <columnResizePolicy>
-            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
-        </columnResizePolicy>
         <columns>
           <TableColumn fx:id="groupColumn" prefWidth="160.0" text="Skupina" />
           <TableColumn fx:id="gameColumn" prefWidth="110.0" text="Hra" />
@@ -49,13 +46,13 @@
             <TableColumn fx:id="addressColumn" prefWidth="150.0" text="Adresa" />
         </columns>
       </TableView>
-      <FlowPane hgap="8" vgap="8">
+      <HBox spacing="8">
          <children>
             <Button defaultButton="true" mnemonicParsing="false" onAction="#searchButtonOnAction" text="Hľadať" />
             <Button fx:id="showTerminyButton" onAction="#showTerminy" text="Zobraziť termíny" />
             <Button fx:id="joinGroupButton" onAction="#joinGroupButtonOnAction" text="Pridať sa do skupiny" />
             <Button mnemonicParsing="false" onAction="#backButtonOnAction" text="Späť" />
          </children>
-      </FlowPane>
+      </HBox>
    </children>
 </VBox>

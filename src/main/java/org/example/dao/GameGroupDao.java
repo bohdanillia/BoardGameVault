@@ -1,7 +1,7 @@
 package org.example.dao;
 
 import org.example.entity.GameGroup;
-import org.example.entity.GameGroupSearchResult;
+import org.example.GameGroupSearchResult;
 
 import java.util.List;
 import java.util.Map;

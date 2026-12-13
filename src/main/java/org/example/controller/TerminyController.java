@@ -21,7 +21,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.example.Main;
@@ -51,7 +51,7 @@ public class TerminyController {
     @FXML private Button withdrawButton;
     @FXML private Button deleteSessionButton;
     @FXML private Button recordWinnerButton;
-    @FXML private FlowPane adminActions;
+    @FXML private HBox adminActions;
 
     @FXML
     private void initialize() {

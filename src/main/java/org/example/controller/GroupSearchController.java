@@ -10,8 +10,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import org.example.Main;
 import org.example.dao.DaoFactory;
-import org.example.entity.GameCategory;
-import org.example.entity.GameGroupSearchResult;
+import org.example.GameCategory;
+import org.example.GameGroupSearchResult;
 
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;

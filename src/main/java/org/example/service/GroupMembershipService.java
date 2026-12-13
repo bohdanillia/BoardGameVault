@@ -20,8 +20,7 @@ public class GroupMembershipService {
     }
     public void removeMember(int groupId, int actorId, int memberId) {
         transaction.executeWithoutResult(status -> {
-            // Signup locks the same group before checking membership and capacity.
-            jdbc.queryForList("SELECT id FROM game_group WHERE id = ? FOR UPDATE", Integer.class, groupId);
+            //щоб це було помилок коли звичайний юзер виходить сам
             if (actorId != memberId && members.findByGroupId(groupId).stream()
                     .noneMatch(member -> member.userId() == actorId && member.admin())) {
                 throw new IllegalArgumentException("Členov môže odstraňovať iba správca.");

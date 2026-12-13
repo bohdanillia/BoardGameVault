@@ -6,7 +6,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import org.example.Main;
 import org.example.dao.DaoFactory;
-import org.example.entity.GameCategory;
+import org.example.GameCategory;
 import org.example.entity.GameGroup;
 import org.example.service.GroupCreationService;
 import org.springframework.dao.DataAccessException;

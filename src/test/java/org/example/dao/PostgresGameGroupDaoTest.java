@@ -1,7 +1,7 @@
 package org.example.dao;
 
 import java.time.LocalDateTime;
-import org.example.entity.GameCategory;
+import org.example.GameCategory;
 import org.example.entity.GameGroup;
 import org.example.service.GroupCreationService;
 import org.junit.jupiter.api.Test;
