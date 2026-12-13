@@ -5,8 +5,10 @@ services:
       POSTGRES_DB: boardgamevault
       POSTGRES_USER: boardgame
       POSTGRES_PASSWORD: boardgame_dev
+    # апка йде на 15432, а в контейнері постгрес на 5432
     ports:
       - "127.0.0.1:15432:5432"
+    # зберігаєм дані і запускаєм схему на пустій базі
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./src/main/resources/sql/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro

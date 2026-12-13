@@ -32,10 +32,12 @@ class SessionPlayerDaoTest {
 
     @Test
     void signupRequiresMembershipAndRejectsDuplicates() {
+        // без членства запис не проходить
         assertFalse(players.signUp(sessionId, 1));
 
         members.joinGroup(1, groupId);
 
+        // другий раз той самий юзер не запишеться
         assertTrue(players.signUp(sessionId, 1));
         assertFalse(players.signUp(sessionId, 1));
     }
@@ -48,9 +50,11 @@ class SessionPlayerDaoTest {
         assertTrue(players.signUp(sessionId, 1));
         assertTrue(players.signUp(sessionId, 2));
 
+        // третій не влізе, поки хтось не відпишеться
         assertFalse(players.signUp(sessionId, 3));
         assertEquals(2, players.findBySessionId(sessionId).size());
 
+        // один вийшов, звільнилось місце
         assertTrue(players.withdraw(sessionId, 1));
         assertTrue(players.signUp(sessionId, 3));
     }

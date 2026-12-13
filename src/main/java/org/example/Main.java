@@ -40,6 +40,7 @@ public class Main extends Application {
     public static void showTerminy(int groupId, int userId, boolean admin) throws Exception {
         var loader = new FXMLLoader(Main.class.getResource("/fxml/terminy.fxml"));
         Parent root = loader.load();
+        // передаєм в терміни групу, юзера і чи він адмін
         TerminyController controller = loader.getController();
         controller.showGroup(groupId, userId, admin);
         stage.setScene(new Scene(root));

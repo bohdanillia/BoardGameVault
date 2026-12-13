@@ -2,7 +2,6 @@ package org.example.dao;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import org.example.entity.GameSession;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -15,20 +14,8 @@ public class PostgresGameSessionDao implements GameSessionDao {
     }
 
     @Override
-    public List<GameSession> findByGroupId(int groupId) {
-        return jdbcTemplate.query(
-                "SELECT id, group_id, venue_id, starts_at, winner_id FROM game_session WHERE group_id = ? ORDER BY starts_at",
-                (row, rowNumber) -> new GameSession(
-                        row.getInt("id"),
-                        row.getInt("group_id"),
-                        row.getInt("venue_id"),
-                        row.getObject("starts_at", LocalDateTime.class),
-                        row.getObject("winner_id", Integer.class)),
-                groupId);
-    }
-
-    @Override
     public List<SessionDetails> findDetailsByGroupId(int groupId) {
+        // підтягуєм терміни навіть якшо переможця ще нема
         return jdbcTemplate.query("""
                 SELECT s.id, s.starts_at, g.name AS group_name, g.max_players,
                        concat_ws(', ', v.address, v.city) AS address, v.country_code,
@@ -41,6 +28,7 @@ public class PostgresGameSessionDao implements GameSessionDao {
                 WHERE s.group_id = ?
                 ORDER BY s.starts_at, s.id
                 """,
+                // з кожного рядка робим один об'єкт для таблиці
                 (row, rowNumber) -> new SessionDetails(
                         row.getInt("id"),
                         row.getObject("starts_at", LocalDateTime.class),
@@ -55,6 +43,7 @@ public class PostgresGameSessionDao implements GameSessionDao {
 
     @Override
     public int create(int groupId, int venueId, LocalDateTime startsAt) {
+        // постгрес сам генерує і вертає ID терміну
         return jdbcTemplate.queryForObject("""
                 INSERT INTO game_session (group_id, venue_id, starts_at)
                 VALUES (?, ?, ?)
@@ -66,6 +55,7 @@ public class PostgresGameSessionDao implements GameSessionDao {
     public int createWithNewVenue(int groupId, LocalDateTime startsAt,
                                   String name, String address, String city, String countryCode) {
         var venueDao = new PostgresVenueDao(jdbcTemplate);
+        // якшо термін не збережеться, нове місце теж відкотиться
         var transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbcTemplate.getDataSource()));
         return transaction.execute(status -> {
             int venueId = venueDao.create(name, address, city, countryCode);
@@ -75,6 +65,7 @@ public class PostgresGameSessionDao implements GameSessionDao {
 
     @Override
     public boolean delete(int sessionId, int adminId) {
+        // видаляєм тільки якшо юзер адмін цієї групи
         return jdbcTemplate.update("""
                 DELETE FROM game_session s
                 WHERE s.id = ?
@@ -85,6 +76,7 @@ public class PostgresGameSessionDao implements GameSessionDao {
 
     @Override
     public boolean recordWinner(int sessionId, int winnerId, int adminId) {
+        // адмін вибирає переможця з тих, хто був записаний на минулий термін
         return jdbcTemplate.update("""
                 UPDATE game_session s
                 SET winner_id = p.user_id
@@ -98,31 +90,25 @@ public class PostgresGameSessionDao implements GameSessionDao {
 
     @Override
     public List<LeaderboardEntry> findLeaderboardByGroupId(int groupId) {
+        // рахуєм кожному ігри й перемоги тільки по минулих термінах з переможцем
         return jdbcTemplate.query("""
-                WITH results AS (
-                    SELECT p.user_id, count(*) AS games_played,
-                           count(*) FILTER (WHERE p.user_id = s.winner_id) AS wins
-                    FROM game_session s
-                    JOIN session_player p ON p.session_id = s.id
-                    WHERE s.group_id = ? AND s.starts_at < LOCALTIMESTAMP AND s.winner_id IS NOT NULL
-                    GROUP BY p.user_id
-                ), players AS (
-                    SELECT user_id FROM member WHERE group_id = ?
-                    UNION
-                    SELECT user_id FROM results
-                )
-                SELECT u.name, COALESCE(r.games_played, 0) AS games_played, COALESCE(r.wins, 0) AS wins,
-                       round(100.0 * r.wins / r.games_played)::integer AS win_percent
-                FROM players p
+                SELECT u.name, count(*) AS games_played,
+                       count(*) FILTER (WHERE p.user_id = s.winner_id) AS wins,
+                       round(100.0 * count(*) FILTER (WHERE p.user_id = s.winner_id)
+                             / count(*))::integer AS win_percent
+                FROM game_session s
+                JOIN session_player p ON p.session_id = s.id
                 JOIN "user" u ON u.id = p.user_id
-                LEFT JOIN results r ON r.user_id = p.user_id
-                ORDER BY wins DESC, win_percent DESC NULLS LAST, u.name, u.id
+                WHERE s.group_id = ? AND s.starts_at < LOCALTIMESTAMP AND s.winner_id IS NOT NULL
+                GROUP BY u.id
+                ORDER BY wins DESC, win_percent DESC, u.name, u.id
                 """, (row, rowNumber) -> new LeaderboardEntry(
+                        // рядки йдуть з нуля, а місця з одиниці
                         rowNumber + 1,
                         row.getString("name"),
                         row.getLong("games_played"),
                         row.getLong("wins"),
-                        row.getObject("win_percent", Integer.class)),
-                groupId, groupId);
+                        row.getInt("win_percent")),
+                groupId);
     }
 }

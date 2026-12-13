@@ -10,19 +10,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class GameSessionDaoTest {
     @Test
     void readsSessionAtMedickaFromPostgres() {
         var dao = new PostgresGameSessionDao(PostgresTestFixture.JDBC);
-        var session = dao.findDetailsByGroupId(1).stream()
-                .filter(item -> item.address().equals("Medická 6, Košice"))
-                .findFirst()
-                .orElseThrow();
-
-        assertEquals("SK", session.countryCode());
-        assertEquals(3L, session.playerCount());
-        assertEquals(4, session.maxPlayers());
+        for (var session : dao.findDetailsByGroupId(1)) {
+            if (session.address().equals("Medická 6, Košice")) {
+                assertEquals("SK", session.countryCode());
+                assertEquals(3L, session.playerCount());
+                assertEquals(4, session.maxPlayers());
+                return;
+            }
+        }
+        fail("No session at Medická 6");
     }
 
     @Test
@@ -53,6 +55,7 @@ class GameSessionDaoTest {
         var startsAt = LocalDateTime.of(2026, 12, 24, 18, 0);
         String venueName = "Rolled back test venue";
 
+        // групи з ID -1 нема, тому нове місце має відкотитись
         assertThrows(DataIntegrityViolationException.class,
                 () -> dao.createWithNewVenue(-1, startsAt, venueName, "Test 2", "Košice", "SK"));
         assertEquals(0, jdbc.queryForObject(
@@ -72,6 +75,7 @@ class GameSessionDaoTest {
             jdbc.update("INSERT INTO session_player (session_id, user_id) VALUES (?, 2), (?, 4)",
                     pastSession, futureSession);
 
+            // майбутній термін, чужого гравця і не адміна відсікаєм
             assertEquals(List.of(new SessionPlayerDao.PlayerChoice(2, "Jana")),
                     players.findPlayersForPastSession(pastSession));
             assertTrue(players.findPlayersForPastSession(futureSession).isEmpty());
@@ -80,9 +84,14 @@ class GameSessionDaoTest {
             assertFalse(sessions.recordWinner(pastSession, 2, 2));
             assertTrue(sessions.recordWinner(pastSession, 2, 1));
 
-            var updated = sessions.findDetailsByGroupId(1).stream()
-                    .filter(session -> session.id() == pastSession).findFirst().orElseThrow();
-            assertEquals("Jana", updated.winnerName());
+            String winner = null;
+            for (var session : sessions.findDetailsByGroupId(1)) {
+                if (session.id() == pastSession) {
+                    winner = session.winnerName();
+                    break;
+                }
+            }
+            assertEquals("Jana", winner);
         } finally {
             jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
         }
@@ -99,13 +108,13 @@ class GameSessionDaoTest {
             futureSession = dao.create(1, 3, now.plusDays(2));
             jdbc.update("INSERT INTO session_player (session_id, user_id) VALUES (?, 1), (?, 4), (?, 4)",
                     pastSession, pastSession, futureSession);
+            // навіть з переможцем майбутній термін в рейтинг не йде
             jdbc.update("UPDATE game_session SET winner_id = 4 WHERE id = ?", futureSession);
 
             assertEquals(List.of(
                     new LeaderboardEntry(1, "Jana", 3, 2, 67),
                     new LeaderboardEntry(2, "Illia", 3, 1, 33),
-                    new LeaderboardEntry(3, "Pavlo", 3, 0, 0),
-                    new LeaderboardEntry(4, "Marek", 0, 0, null)
+                    new LeaderboardEntry(3, "Pavlo", 3, 0, 0)
             ), dao.findLeaderboardByGroupId(1));
 
             assertTrue(dao.recordWinner(pastSession, 4, 1));
@@ -115,8 +124,7 @@ class GameSessionDaoTest {
                     new LeaderboardEntry(3, "Illia", 4, 1, 25),
                     new LeaderboardEntry(4, "Pavlo", 3, 0, 0)
             ), dao.findLeaderboardByGroupId(1));
-            assertEquals(List.of(new LeaderboardEntry(1, "Illia", 0, 0, null)),
-                    dao.findLeaderboardByGroupId(2));
+            assertTrue(dao.findLeaderboardByGroupId(2).isEmpty());
         } finally {
             jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
         }

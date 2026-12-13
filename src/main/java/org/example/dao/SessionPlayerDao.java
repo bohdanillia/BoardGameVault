@@ -10,6 +10,7 @@ public interface SessionPlayerDao {
     boolean withdraw(int sessionId, int userId);
 
     record PlayerChoice(int userId, String name) {
+        // показуєм ID, шоб розрізняти тезок
         @Override
         public String toString() {
             return name + " (#" + userId + ")";
