@@ -78,13 +78,18 @@ class GameSessionDaoTest {
             jdbc.update("INSERT INTO session_player (session_id, user_id) VALUES (?, 2), (?, 4)",
                     pastSession, futureSession);
 
-            // майбутній термін, чужого гравця і не адміна відсікаєм
+            // На минулий термін записана тільки Яна.
             assertEquals(List.of(new SessionPlayerDao.PlayerChoice(2, "Jana")),
                     players.findPlayersForPastSession(pastSession));
+            // Для майбутнього терміну список кандидатів порожній.
             assertTrue(players.findPlayersForPastSession(futureSession).isEmpty());
+            // Гравець 4 записаний на інший термін.
             assertFalse(sessions.recordWinner(pastSession, 4, 1));
+            // Майбутній термін ще не почався.
             assertFalse(sessions.recordWinner(futureSession, 4, 1));
+            // Яна пробує записати переможця, але вона не адмін.
             assertFalse(sessions.recordWinner(pastSession, 2, 2));
+            // Адмін записує Яну, яка була записана на цей минулий термін.
             assertTrue(sessions.recordWinner(pastSession, 2, 1));
 
             String winner = null;
@@ -94,6 +99,7 @@ class GameSessionDaoTest {
                     break;
                 }
             }
+            // При читанні терміну з бази переможницею є Яна.
             assertEquals("Jana", winner);
         } finally {
             jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
@@ -115,19 +121,23 @@ class GameSessionDaoTest {
             // навіть з переможцем майбутній термін в рейтинг не йде
             jdbc.update("UPDATE game_session SET winner_id = 4 WHERE id = ?", futureSession);
 
+            // Поки рахуємо лише попередні ігри, у яких уже є переможець.
             assertEquals(List.of(
                     new LeaderboardEntry(1, "Jana", 3, 2, 67),
                     new LeaderboardEntry(2, "Illia", 3, 1, 33),
                     new LeaderboardEntry(3, "Pavlo", 3, 0, 0)
             ), dao.findLeaderboardByGroupId(1));
 
+            // Адмін успішно записує Марека переможцем минулого терміну.
             assertTrue(dao.recordWinner(pastSession, 4, 1));
+            // Марек отримує гру й перемогу, а Ілля отримує ще одну гру.
             assertEquals(List.of(
                     new LeaderboardEntry(1, "Jana", 3, 2, 67),
                     new LeaderboardEntry(2, "Marek", 1, 1, 100),
                     new LeaderboardEntry(3, "Illia", 4, 1, 25),
                     new LeaderboardEntry(4, "Pavlo", 3, 0, 0)
             ), dao.findLeaderboardByGroupId(1));
+            // У другої групи немає минулих ігор із переможцем.
             assertTrue(dao.findLeaderboardByGroupId(2).isEmpty());
         } finally {
             jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
