@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 class GameSessionDaoTest {
     @Test
     void readsSessionAtMedickaFromPostgres() {
-        var dao = new PostgresGameSessionDao(PostgresTestFixture.JDBC);
-        for (var session : dao.findDetailsByGroupId(1)) {
+        var gameSessionDao = new PostgresGameSessionDao(PostgresTestFixture.JDBC);
+        for (var session : gameSessionDao.findDetailsByGroupId(1)) {
             if (session.address().equals("Medická 6, Košice")) {
                 assertEquals("SK", session.countryCode());
                 assertEquals(3L, session.playerCount());
@@ -27,19 +27,18 @@ class GameSessionDaoTest {
         fail("No session at Medická 6");
     }
 
-    // провіряєм збереження терміну на готовому і новому місці
     @Test
     void savesSessionsWithExistingAndNewVenues() {
         var jdbc = PostgresTestFixture.JDBC;
-        var dao = new PostgresGameSessionDao(jdbc);
+        var gameSessionDao = new PostgresGameSessionDao(jdbc);
         var startsAt = LocalDateTime.of(2026, 12, 24, 18, 0);
         String venueName = "Test venue";
-        int existingSessionId = dao.create(1, 3, startsAt);
+        int existingSessionId = gameSessionDao.create(1, 3, startsAt);
         Integer newSessionId = null;
         try {
-            assertEquals(3, jdbc.queryForObject( // перевіряєм для місця яке існує
+            assertEquals(3, jdbc.queryForObject(
                     "SELECT venue_id FROM game_session WHERE id = ?", Integer.class, existingSessionId));
-            newSessionId = dao.createWithNewVenue(1, startsAt, venueName, "Test 1", "Košice", "SK");
+            newSessionId = gameSessionDao.createWithNewVenue(1, startsAt, venueName, "Test 1", "Košice", "SK");
             assertEquals(venueName, jdbc.queryForObject("""
                     SELECT v.name FROM game_session s JOIN venue v ON v.id = s.venue_id WHERE s.id = ?
                     """, String.class, newSessionId));
@@ -49,96 +48,83 @@ class GameSessionDaoTest {
         }
     }
 
-    // провіряєм, шо нове місце відкотиться, якшо термін не зберігся
     @Test
     void rollsBackNewVenueWhenSessionCannotBeSaved() {
         var jdbc = PostgresTestFixture.JDBC;
-        var dao = new PostgresGameSessionDao(jdbc);
+        var gameSessionDao = new PostgresGameSessionDao(jdbc);
         var startsAt = LocalDateTime.of(2026, 12, 24, 18, 0);
         String venueName = "Rolled back test venue";
 
         // групи з ID -1 нема, тому нове місце має відкотитись
         assertThrows(DataIntegrityViolationException.class,
-                () -> dao.createWithNewVenue(-1, startsAt, venueName, "Test 2", "Košice", "SK"));
+                () -> gameSessionDao.createWithNewVenue(-1, startsAt, venueName, "Test 2", "Košice", "SK"));
         assertEquals(0, jdbc.queryForObject(
                 "SELECT count(*) FROM venue WHERE name = ?", Integer.class, venueName));
     }
 
-    // провіряєм, хто і в якому терміні може записати переможця
     @Test
     void recordsWinnerOnlyForSignedUpPlayerOfPastSession() {
         var jdbc = PostgresTestFixture.JDBC;
-        var sessions = new PostgresGameSessionDao(jdbc);
-        var players = new PostgresSessionPlayerDao(jdbc);
+        var gameSessionDao = new PostgresGameSessionDao(jdbc);
+        var sessionPlayerDao = new PostgresSessionPlayerDao(jdbc);
         var now = LocalDateTime.now();
-        int pastSession = sessions.create(1, 3, now.minusDays(2));
+        int pastSession = gameSessionDao.create(1, 3, now.minusDays(2));
         Integer futureSession = null;
         try {
-            futureSession = sessions.create(1, 3, now.plusDays(2));
+            futureSession = gameSessionDao.create(1, 3, now.plusDays(2));
             jdbc.update("INSERT INTO session_player (session_id, user_id) VALUES (?, 2), (?, 4)",
                     pastSession, futureSession);
 
-            // На минулий термін записана тільки Яна.
+            // майбутній термін, чужого гравця і не адміна відсікаєм
             assertEquals(List.of(new SessionPlayerDao.PlayerChoice(2, "Jana")),
-                    players.findPlayersForPastSession(pastSession));
-            // Для майбутнього терміну список кандидатів порожній.
-            assertTrue(players.findPlayersForPastSession(futureSession).isEmpty());
-            // Гравець 4 записаний на інший термін.
-            assertFalse(sessions.recordWinner(pastSession, 4, 1));
-            // Майбутній термін ще не почався.
-            assertFalse(sessions.recordWinner(futureSession, 4, 1));
-            // Яна пробує записати переможця, але вона не адмін.
-            assertFalse(sessions.recordWinner(pastSession, 2, 2));
-            // Адмін записує Яну, яка була записана на цей минулий термін.
-            assertTrue(sessions.recordWinner(pastSession, 2, 1));
+                    sessionPlayerDao.findPlayersForPastSession(pastSession));
+            assertTrue(sessionPlayerDao.findPlayersForPastSession(futureSession).isEmpty());
+            assertFalse(gameSessionDao.recordWinner(pastSession, 4, 1));
+            assertFalse(gameSessionDao.recordWinner(futureSession, 4, 1));
+            assertFalse(gameSessionDao.recordWinner(pastSession, 2, 2));
+            assertTrue(gameSessionDao.recordWinner(pastSession, 2, 1));
 
             String winner = null;
-            for (var session : sessions.findDetailsByGroupId(1)) {
+            for (var session : gameSessionDao.findDetailsByGroupId(1)) {
                 if (session.id() == pastSession) {
                     winner = session.winnerName();
                     break;
                 }
             }
-            // При читанні терміну з бази переможницею є Яна.
             assertEquals("Jana", winner);
         } finally {
             jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
         }
     }
 
-    // провіряєм рейтинг до і після запису переможця
     @Test
     void leaderboardCountsOnlyPastSessionsWithRecordedWinners() {
         var jdbc = PostgresTestFixture.JDBC;
-        var dao = new PostgresGameSessionDao(jdbc);
+        var gameSessionDao = new PostgresGameSessionDao(jdbc);
         var now = LocalDateTime.now();
-        int pastSession = dao.create(1, 3, now.minusDays(2));
+        int pastSession = gameSessionDao.create(1, 3, now.minusDays(2));
         Integer futureSession = null;
         try {
-            futureSession = dao.create(1, 3, now.plusDays(2));
+            futureSession = gameSessionDao.create(1, 3, now.plusDays(2));
             jdbc.update("INSERT INTO session_player (session_id, user_id) VALUES (?, 1), (?, 4), (?, 4)",
                     pastSession, pastSession, futureSession);
             // навіть з переможцем майбутній термін в рейтинг не йде
             jdbc.update("UPDATE game_session SET winner_id = 4 WHERE id = ?", futureSession);
 
-            // Поки рахуємо лише попередні ігри, у яких уже є переможець.
             assertEquals(List.of(
                     new LeaderboardEntry(1, "Jana", 3, 2, 67),
                     new LeaderboardEntry(2, "Illia", 3, 1, 33),
                     new LeaderboardEntry(3, "Pavlo", 3, 0, 0)
-            ), dao.findLeaderboardByGroupId(1));
+            ), gameSessionDao.findLeaderboardByGroupId(1));
 
-            // Адмін успішно записує Марека переможцем минулого терміну.
-            assertTrue(dao.recordWinner(pastSession, 4, 1));
-            // Марек отримує гру й перемогу, а Ілля отримує ще одну гру.
+            assertTrue(gameSessionDao.recordWinner(pastSession, 4, 1));
             assertEquals(List.of(
                     new LeaderboardEntry(1, "Jana", 3, 2, 67),
                     new LeaderboardEntry(2, "Marek", 1, 1, 100),
                     new LeaderboardEntry(3, "Illia", 4, 1, 25),
                     new LeaderboardEntry(4, "Pavlo", 3, 0, 0)
-            ), dao.findLeaderboardByGroupId(1));
-            // У другої групи немає минулих ігор із переможцем.
-            assertTrue(dao.findLeaderboardByGroupId(2).isEmpty());
+            ), gameSessionDao.findLeaderboardByGroupId(1));
+            assertTrue(gameSessionDao.findLeaderboardByGroupId(2).isEmpty());
         } finally {
             jdbc.update("DELETE FROM game_session WHERE id IN (?, ?)", pastSession, futureSession);
         }

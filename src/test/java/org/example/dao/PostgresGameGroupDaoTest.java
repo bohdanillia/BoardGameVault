@@ -15,21 +15,21 @@ class PostgresGameGroupDaoTest {
     @Test
     void searchFiltersBeforePickingTheEarliestSession() {
         var jdbc = PostgresTestFixture.JDBC;
-        var groups = new PostgresGameGroupDao(jdbc);
-        var sessions = new PostgresGameSessionDao(jdbc);
-        int groupId = groups.create(GROUP);
+        var gameGroupDao = new PostgresGameGroupDao(jdbc);
+        var gameSessionDao = new PostgresGameSessionDao(jdbc);
+        int groupId = gameGroupDao.create(GROUP);
         var tomorrow = LocalDateTime.now().plusDays(1).withNano(0);
         try {
-            sessions.create(groupId, 1, tomorrow);
-            sessions.create(groupId, 3, tomorrow.plusHours(1));
-            sessions.create(groupId, 3, tomorrow.plusHours(2));
+            gameSessionDao.create(groupId, 1, tomorrow);
+            gameSessionDao.create(groupId, 3, tomorrow.plusHours(1));
+            gameSessionDao.create(groupId, 3, tomorrow.plusHours(2));
 
-            var matches = groups.search(1, "koš", "SK", "medická").stream()
+            var matches = gameGroupDao.search(1, "koš", "SK", "medická").stream()
                     .filter(group -> group.groupId() == groupId).toList();
             assertEquals(1, matches.size());
             assertEquals(tomorrow.plusHours(1), matches.getFirst().nextSession());
-            assertTrue(groups.search(null, "", "CZ", "").stream().noneMatch(group -> group.groupId() == groupId));
-            assertTrue(groups.search(2, "", "", "").stream().noneMatch(group -> group.groupId() == groupId));
+            assertTrue(gameGroupDao.search(null, "", "CZ", "").stream().noneMatch(group -> group.groupId() == groupId));
+            assertTrue(gameGroupDao.search(2, "", "", "").stream().noneMatch(group -> group.groupId() == groupId));
         } finally {
             jdbc.update("DELETE FROM game_group WHERE id = ?", groupId);
         }
@@ -38,17 +38,17 @@ class PostgresGameGroupDaoTest {
     @Test
     void showsGroupsWithoutUpcomingSessionsOnlyInUnfilteredSearch() {
         var jdbc = PostgresTestFixture.JDBC;
-        var groups = new PostgresGameGroupDao(jdbc);
-        int groupId = groups.create(GROUP);
+        var gameGroupDao = new PostgresGameGroupDao(jdbc);
+        int groupId = gameGroupDao.create(GROUP);
         try {
-            var result = groups.search(null, "", "", "").stream()
+            var result = gameGroupDao.search(null, "", "", "").stream()
                     .filter(group -> group.groupId() == groupId).findFirst().orElseThrow();
             assertNull(result.nextSession());
             assertNull(result.address());
             new PostgresGameSessionDao(jdbc).create(groupId, 3, LocalDateTime.now().minusDays(2));
-            assertNull(groups.search(null, "", "", "").stream()
+            assertNull(gameGroupDao.search(null, "", "", "").stream()
                     .filter(group -> group.groupId() == groupId).findFirst().orElseThrow().nextSession());
-            assertTrue(groups.search(null, "", "", "Medická").stream()
+            assertTrue(gameGroupDao.search(null, "", "", "Medická").stream()
                     .noneMatch(group -> group.groupId() == groupId));
         } finally {
             jdbc.update("DELETE FROM game_group WHERE id = ?", groupId);
@@ -58,17 +58,17 @@ class PostgresGameGroupDaoTest {
     @Test
     void createsAdminTogetherWithGroupAndRollsBackOnFailure() {
         var jdbc = PostgresTestFixture.JDBC;
-        var groups = new PostgresGameGroupDao(jdbc);
-        var members = new PostgresMemberDao(jdbc);
-        var service = new GroupCreationService(jdbc.getDataSource(), groups, members);
+        var gameGroupDao = new PostgresGameGroupDao(jdbc);
+        var memberDao = new PostgresMemberDao(jdbc);
+        var service = new GroupCreationService(jdbc.getDataSource(), gameGroupDao, memberDao);
         var invalid = new GameGroup(0, GROUP.name(), "Catan", 1, 5, 2);
         try {
             assertThrows(IllegalArgumentException.class, () -> service.createGroup(1, invalid));
             assertThrows(DataIntegrityViolationException.class, () -> service.createGroup(-1, GROUP));
-            assertTrue(groups.findAll().stream().noneMatch(group -> group.name().equals(GROUP.name())));
+            assertTrue(gameGroupDao.findAll().stream().noneMatch(group -> group.name().equals(GROUP.name())));
 
             service.createGroup(1, GROUP);
-            assertTrue(groups.findForUser(1).stream()
+            assertTrue(gameGroupDao.findForUser(1).stream()
                     .anyMatch(group -> group.name().equals(GROUP.name()) && group.admin()));
         } finally {
             jdbc.update("DELETE FROM game_group WHERE name = ?", GROUP.name());

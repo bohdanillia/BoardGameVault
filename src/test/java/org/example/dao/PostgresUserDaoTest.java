@@ -10,22 +10,22 @@ class PostgresUserDaoTest {
     @Test
     void savesAHashAndChecksPasswordsAndUniqueEmails() {
         var jdbc = PostgresTestFixture.JDBC;
-        var dao = new PostgresUserDao(jdbc);
-        var auth = new AuthService(dao);
+        var userDao = new PostgresUserDao(jdbc);
+        var authService = new AuthService(userDao);
         String email = "auth-test@example.com";
         String password = "test-password";
         try {
-            assertEquals(1, auth.login("illia@example.com", "demo1234").orElseThrow().id());
-            assertTrue(dao.findByEmail(email).isEmpty());
+            assertEquals(1, authService.login("illia@example.com", "demo1234").orElseThrow().id());
+            assertTrue(userDao.findByEmail(email).isEmpty());
             assertThrows(IllegalArgumentException.class,
-                    () -> auth.register("Test user", email, password, "different"));
-            auth.register("Test user", email, password, password);
-            var user = dao.findByEmail(email).orElseThrow();
+                    () -> authService.register("Test user", email, password, "different"));
+            authService.register("Test user", email, password, password);
+            var user = userDao.findByEmail(email).orElseThrow();
             assertEquals("Test user", user.name());
             assertNotEquals(password, user.passwordHash());
-            assertEquals(user.id(), auth.login("AUTH-TEST@example.com", password).orElseThrow().id());
-            assertTrue(auth.login(email, "wrong-password").isEmpty());
-            assertThrows(DuplicateKeyException.class, () -> auth.register("Test user", email, password, password));
+            assertEquals(user.id(), authService.login("AUTH-TEST@example.com", password).orElseThrow().id());
+            assertTrue(authService.login(email, "wrong-password").isEmpty());
+            assertThrows(DuplicateKeyException.class, () -> authService.register("Test user", email, password, password));
         } finally {
             jdbc.update("DELETE FROM \"user\" WHERE email = ?", email);
         }
