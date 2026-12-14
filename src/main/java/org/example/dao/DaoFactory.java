@@ -23,7 +23,6 @@ public final class DaoFactory {
         pool.setJdbcUrl("jdbc:postgresql://127.0.0.1:15432/boardgamevault");
         pool.setUsername("boardgame");
         pool.setPassword("boardgame_dev");
-        pool.setMaximumPoolSize(5);
         // JdbcTemplate бере підключення з пула
         jdbcTemplate = new JdbcTemplate(pool);
         userDao = new PostgresUserDao(jdbcTemplate);
