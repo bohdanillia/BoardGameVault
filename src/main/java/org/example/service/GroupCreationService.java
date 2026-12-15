@@ -24,6 +24,7 @@ public class GroupCreationService {
             throw new IllegalArgumentException("Minimum musí byť kladné a maximum nesmie byť menšie ako minimum.");
         }
 
+        // TransactionTemplate reference: https://docs.spring.io/spring-framework/reference/data-access/transaction/programmatic.html
         transaction.executeWithoutResult(status -> {
             int groupId = groupDao.create(group);
             memberDao.addAdmin(userId, groupId);

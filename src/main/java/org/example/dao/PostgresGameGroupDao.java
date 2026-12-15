@@ -47,6 +47,7 @@ public class PostgresGameGroupDao implements GameGroupDao {
 
         return jdbc.query(sql, mapper);
     }
+    // DISTINCT ON reference: https://www.postgresql.org/docs/18/sql-select.html#SQL-DISTINCT
     @Override
     public List<GameGroupSearchResult> search(Integer categoryId, String city, String country, String address) {
         // Перший рядок для кожної групи містить її найближчий термін.

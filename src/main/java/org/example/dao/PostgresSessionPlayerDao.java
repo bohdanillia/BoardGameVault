@@ -39,6 +39,7 @@ public class PostgresSessionPlayerDao implements SessionPlayerDao {
                 """, (row, rowNumber) -> new PlayerChoice(row.getInt("id"), row.getString("name")), sessionId);
     }
 
+    // Row-locking reference: https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-ROWS
     @Override
     public boolean signUp(int sessionId, int userId) {
         return transaction.execute(status -> {

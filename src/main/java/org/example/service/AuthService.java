@@ -36,6 +36,7 @@ public class AuthService {
             throw new IllegalArgumentException("Heslo môže mať najviac 72 bajtov.");
         }
 
+        // jBCrypt API reference: https://github.com/jeremyh/jBCrypt#readme
         String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
         userDao.createUser(cleanName, cleanEmail, passwordHash);
     }
