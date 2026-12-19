@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.controller.TerminyController" prefWidth="720.0" prefHeight="460.0"
+      spacing="12.0">
+    <padding>
+        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0" />
+    </padding>
+    <HBox spacing="12.0" alignment="CENTER_LEFT">
+        <Button text="Späť" onAction="#goBack" />
+        <Label fx:id="title" text="Termíny" />
+        <Button text="Rebríček" onAction="#openLeaderboard" />
+    </HBox>
+    <TextField fx:id="addressFilter" promptText="Filtrovať podľa adresy" />
+    <TableView fx:id="sessionsTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="dateColumn" text="Dátum a čas" prefWidth="170.0" sortable="false" />
+            <TableColumn fx:id="addressColumn" text="Adresa, mesto, krajina" prefWidth="260.0" sortable="false" />
+            <TableColumn fx:id="playersColumn" text="Hráči" prefWidth="85.0" sortable="false" />
+            <TableColumn fx:id="winnerColumn" text="Víťaz" prefWidth="140.0" sortable="false" />
+        </columns>
+    </TableView>
+    <HBox spacing="8">
+        <Button fx:id="signUpButton" text="Prihlásiť sa na termín" onAction="#signUp" />
+        <Button fx:id="withdrawButton" text="Odhlásiť sa z termínu" onAction="#withdraw" />
+    </HBox>
+    <HBox fx:id="adminActions" spacing="8">
+        <Button text="Nový termín" onAction="#openNewSession" />
+        <Button fx:id="deleteSessionButton" text="Zmazať termín" onAction="#deleteSession" />
+        <Button fx:id="recordWinnerButton" text="Zapísať víťaza" onAction="#recordWinner" />
+    </HBox>
+</VBox>

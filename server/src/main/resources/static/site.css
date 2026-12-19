@@ -1,0 +1,46 @@
+:root {
+    color-scheme: light;
+    font: 16px/1.5 system-ui, sans-serif;
+    color: #242927;
+    background: #f7f5ef;
+    --green: #245846;
+    --muted: #555f59;
+    --border: #dbded4;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: #fdfcf8; border-bottom: 1px solid var(--border); }
+.frame { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+header .frame { padding-block: 1rem; }
+a { color: var(--green); text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .14em; }
+:focus-visible { outline: 3px solid #a34a27; outline-offset: 3px; }
+.brand { font-weight: 750; text-decoration: none; }
+main { padding-block: 3rem 5rem; }
+.intro { border-bottom: 1px solid var(--border); padding-block: 0 2.5rem; margin-bottom: 2rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 500 clamp(2.5rem, 7vw, 4.5rem)/1.07 Georgia, serif; overflow-wrap: anywhere; }
+h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+h3 { font-size: 1.25rem; overflow-wrap: anywhere; }
+p { color: var(--muted); }
+.intro > p { margin-top: .8rem; }
+.back { display: inline-block; margin-bottom: 1rem; }
+.search { margin-top: 1.75rem; max-width: 33rem; }
+label { display: block; font-weight: 600; margin-bottom: .35rem; }
+.search-row { display: flex; gap: .6rem; }
+input, button { border-radius: .4rem; font: inherit; padding: .65rem .85rem; }
+input { flex: 1; min-width: 0; color: inherit; border: 1px solid #88978c; background: #fff; }
+button { border: 1px solid var(--green); color: #fff; background: var(--green); cursor: pointer; }
+button:hover { background: #173c2f; }
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.card { padding: 1.3rem; background: #fff; border: 1px solid var(--border); border-radius: .6rem; }
+.card > p:last-child { margin-top: .35rem; }
+.game { display: block; color: var(--green); font-size: .9rem; font-weight: 700; margin-bottom: .45rem; }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find a group · BoardGameVault</title>
+    <link rel="stylesheet" th:href="@{/site.css}">
+</head>
+<body>
+<header><div class="frame"><a class="brand" th:href="@{/groups}">BoardGameVault</a></div></header>
+<main class="frame">
+    <section class="intro">
+        <h1>Find your next game.</h1>
+        <p>Browse board-game groups and see when they’re playing.</p>
+        <form class="search" method="get" th:action="@{/groups}">
+            <label for="q">Group or game name</label>
+            <div class="search-row">
+                <input type="search" id="q" name="q" placeholder="Try Catan" th:value="${q}">
+                <button type="submit">Search</button>
+            </div>
+        </form>
+    </section>
+    <section aria-labelledby="results-heading">
+        <h2 id="results-heading">Groups</h2>
+        <p th:if="${#lists.isEmpty(groups)}">No groups found. Try a different group or game name.</p>
+        <ul class="cards" th:unless="${#lists.isEmpty(groups)}">
+            <li class="card" th:each="group : ${groups}">
+                <p class="game" th:text="${group.game}">Catan</p>
+                <h3><a th:href="@{/groups/{id}(id=${group.id})}" th:text="${group.name}">Group name</a></h3>
+                <p th:text="|${group.minPlayers}–${group.maxPlayers} players|">3–4 players</p>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>
