@@ -11,6 +11,35 @@ Find board-game groups, browse their sessions, and manage signups in the JavaFX 
 | Root `pom.xml` | Maven reactor for building both modules together. |
 | `compose.yaml` | Local PostgreSQL for both modules. |
 
+## Technologies and why we use them
+
+| Technology | Why it fits BoardGameVault |
+|---|---|
+| Java 21 and Maven | Both applications share a Java baseline and can be built together or run independently. |
+| JavaFX and FXML | JavaFX powers the desktop UI. FXML keeps screen layouts separate from controller code. |
+| Spring Boot, Spring MVC, and Thymeleaf | One server renders browser pages and provides a JSON endpoint for the desktop client. |
+| PostgreSQL and the PostgreSQL JDBC driver | Both apps connect to the same relational database. Foreign keys and unique constraints protect membership and signup records. |
+| Spring Data JPA and Hibernate | JPA mappings support straightforward reads of web groups, sessions, and venues. |
+| Spring JDBC and HikariCP | Explicit SQL handles specialized queries and desktop transactions. HikariCP reuses connections. |
+| Jackson and jBCrypt | Jackson handles JSON responses. jBCrypt hashes and verifies desktop account passwords. |
+| JUnit Jupiter, Testcontainers, and Docker Compose | JUnit runs the tests with isolated PostgreSQL instances from Testcontainers. Compose starts the local development database. |
+
+Dependency versions are in the [desktop POM](desktop/pom.xml) and [server POM](server/pom.xml).
+
+## Architecture decisions
+
+- **Separate desktop and server modules.** Each application has its own entry point and dependencies. The root Maven build verifies them together.
+- **Incremental API migration.** The desktop can load session listings through the API. Login, signup, and other writes currently use the desktop DAOs, which keeps the existing app usable during the migration.
+- **One transaction for seat allocation.** The desktop signup DAO locks the group row before checking capacity and inserting a signup. Concurrent signups for that group wait before checking remaining seats.
+
+The Spring Boot server runs as a single application that serves the website and a REST API for session listings. The planned architecture is a modular monolith with feature packages for accounts, groups, membership, and sessions. As signup moves to the server, both clients will use the same signup rules, with the capacity check and signup write in one transaction.
+
+## Database ER diagram
+
+![BoardGameVault ER diagram showing seven PostgreSQL tables, their keys, and relationship cardinalities](docs/er-diagram.png)
+
+The diagram reflects the [PostgreSQL schema](desktop/src/main/resources/sql/schema.sql).
+
 ## Run locally
 
 Use Java 21, Maven, and Docker with the Compose plugin. Run the commands below from the repository root.
@@ -63,25 +92,11 @@ mvn -pl desktop test
 mvn -pl desktop -Dtest=SessionPlayerDaoTest test
 ```
 
-## Third-party libraries
+## Team contributions
 
-| Library | Version | Used for |
-|---|---|---|
-| [OpenJFX](https://openjfx.io/) (`javafx-controls`, `javafx-fxml`) | 21.0.2 | Desktop UI controls and loading FXML views. |
-| [PostgreSQL JDBC Driver](https://jdbc.postgresql.org/) | 42.7.15 | Connecting the Java application to PostgreSQL. |
-| [Spring JDBC](https://docs.spring.io/spring-framework/reference/data-access/jdbc.html) | 6.2.0 | Executing SQL with `JdbcTemplate` and managing database transactions. |
-| [HikariCP](https://github.com/brettwooldridge/HikariCP) | 7.1.0 | Pooling database connections. |
-| [jBCrypt](https://github.com/jeremyh/jBCrypt) | 0.4 | Hashing passwords and verifying login credentials. |
-| [JUnit Jupiter](https://junit.org/) | 5.11.4 | Running tests and checking assertions. |
-| [Testcontainers for Java](https://java.testcontainers.org/modules/databases/postgres/) | 2.0.5 | Starting an isolated PostgreSQL instance for integration tests. |
+BoardGameVault started as a two-person university project. We split the work by feature.
 
-JUnit Jupiter and Testcontainers are test dependencies. See the [desktop POM](desktop/pom.xml) and [server POM](server/pom.xml) for their dependencies. The app's PostgreSQL server runs via Docker Compose.
+- **Illia** implemented registration and login, group search and creation, and group membership management. After the university defense, he added the Spring Boot website and REST API for the portfolio version.
+- **Pavlo** implemented session management, venue selection, session signup and withdrawal, winner recording, and the leaderboard.
 
-## Implementation references
-
-- Password hashing and verification use the [jBCrypt API](https://github.com/jeremyh/jBCrypt#readme).
-- Group creation uses [Spring's TransactionTemplate](https://docs.spring.io/spring-framework/reference/data-access/transaction/programmatic.html).
-- Group search uses [PostgreSQL DISTINCT ON](https://www.postgresql.org/docs/18/sql-select.html#SQL-DISTINCT).
-- Session signup uses [PostgreSQL row-level locks](https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-ROWS).
-
-The server also uses [Spring Boot](https://spring.io/projects/spring-boot), [Spring Data JPA](https://spring.io/projects/spring-data-jpa), [Hibernate ORM](https://hibernate.org/orm/), [Thymeleaf](https://www.thymeleaf.org/), and [Jackson](https://github.com/FasterXML/jackson). The desktop API client uses Jackson to read session responses.
+We worked on each task in a separate Git branch and opened a pull request on GitHub. The other teammate reviewed and approved the changes before merging.
