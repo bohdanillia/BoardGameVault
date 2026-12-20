@@ -23,6 +23,7 @@ public class GameSession {
     protected GameSession() {
     }
 
+    public Integer getId() { return id; }
     public LocalDateTime getStartsAt() { return startsAt; }
     public Venue getVenue() { return venue; }
 }

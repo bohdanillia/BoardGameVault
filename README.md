@@ -1,6 +1,6 @@
 # BoardGameVault
 
-Find board-game groups, browse their sessions, and manage signups in the JavaFX desktop app.
+Find board-game groups and sign up for sessions from the browser or the JavaFX desktop app.
 
 ## Project structure
 
@@ -17,7 +17,7 @@ Find board-game groups, browse their sessions, and manage signups in the JavaFX 
 |---|---|
 | Java 21 and Maven | Both applications share a Java baseline and can be built together or run independently. |
 | JavaFX and FXML | JavaFX powers the desktop UI. FXML keeps screen layouts separate from controller code. |
-| Spring Boot, Spring MVC, and Thymeleaf | One server renders browser pages and provides a JSON endpoint for the desktop client. |
+| Spring Boot, Spring MVC, and Thymeleaf | One server renders browser pages and provides a JSON endpoint for the desktop client. Spring Security handles browser login and protects form submissions. |
 | PostgreSQL and the PostgreSQL JDBC driver | Both apps connect to the same relational database. Foreign keys and unique constraints protect membership and signup records. |
 | Spring Data JPA and Hibernate | JPA mappings support straightforward reads of web groups, sessions, and venues. |
 | Spring JDBC and HikariCP | Explicit SQL handles specialized queries and desktop transactions. HikariCP reuses connections. |
@@ -29,10 +29,10 @@ Dependency versions are in the [desktop POM](desktop/pom.xml) and [server POM](s
 ## Architecture decisions
 
 - **Separate desktop and server modules.** Each application has its own entry point and dependencies. The root Maven build verifies them together.
-- **Incremental API migration.** The desktop can load session listings through the API. Login, signup, and other writes currently use the desktop DAOs, which keeps the existing app usable during the migration.
-- **One transaction for seat allocation.** The desktop signup DAO locks the group row before checking capacity and inserting a signup. Concurrent signups for that group wait before checking remaining seats.
+- **Incremental API migration.** The desktop can load session listings through the API. Desktop login and writes still use its DAOs. Browser login, group joining, signup, and withdrawal run on the server against the same database.
+- **One transaction for seat allocation.** The web signup service and desktop signup DAO lock the same group row before checking capacity and inserting a signup. Requests for the same group take turns checking the available seats.
 
-The Spring Boot server runs as a single application that serves the website and a REST API for session listings. The planned architecture is a modular monolith with feature packages for accounts, groups, membership, and sessions. As signup moves to the server, both clients will use the same signup rules, with the capacity check and signup write in one transaction.
+The Spring Boot server runs as a single application that serves the website and a REST API for session listings. The planned architecture is a modular monolith with feature packages for accounts, groups, membership, and sessions. Browser authentication, joining, and signup are organized into feature packages. Moving desktop writes to the API will let both clients use the same server-side implementation.
 
 ## Database ER diagram
 
@@ -59,7 +59,7 @@ Wait until PostgreSQL reports that it is accepting connections. On first startup
 mvn -pl server spring-boot:run
 ```
 
-Open [localhost:8080/groups](http://localhost:8080/groups) to search by group or game name and view upcoming sessions. Keep the server running if you want to use the desktop app in API mode.
+Open [localhost:8080/groups](http://localhost:8080/groups) to search by group or game name and view upcoming sessions. Sign in with an existing BoardGameVault account to join a group, sign up, or withdraw. On a fresh database, use `pavlo@example.com` with `demo1234` to try joining Catan Košice and taking its available seat. Keep the server running if you want to use the desktop app in API mode.
 
 ### Run the JavaFX app
 

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · BoardGameVault</title>
+    <link rel="stylesheet" th:href="@{/site.css}">
+</head>
+<body>
+<header><div class="frame"><a class="brand" th:href="@{/groups}">BoardGameVault</a></div></header>
+<main class="frame">
+    <h1>Sign in</h1>
+    <form class="login-form card" th:action="@{/login}" method="post">
+        <p role="alert" th:if="${param.error}">Email or password is incorrect.</p>
+        <div>
+            <label for="username">Email</label>
+            <input id="username" name="username" type="email" autocomplete="username" required>
+        </div>
+        <div>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit">Sign in</button>
+    </form>
+</main>
+</body>
+</html>

@@ -44,3 +44,10 @@ button:hover { background: #173c2f; }
 .card { padding: 1.3rem; background: #fff; border: 1px solid var(--border); border-radius: .6rem; }
 .card > p:last-child { margin-top: .35rem; }
 .game { display: block; color: var(--green); font-size: .9rem; font-weight: 700; margin-bottom: .45rem; }
+
+.site-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.action { margin-block: .9rem; }
+.notice { padding: .8rem 1rem; margin-bottom: 1rem; background: #e8f1e5; border-radius: .4rem; }
+.login-form { display: grid; gap: 1rem; max-width: 24rem; margin-top: 1.5rem; }
+.login-form input { width: 100%; }
+.login-form button { justify-self: start; }

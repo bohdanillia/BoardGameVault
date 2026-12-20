@@ -7,13 +7,26 @@
     <link rel="stylesheet" th:href="@{/site.css}">
 </head>
 <body>
-<header><div class="frame"><a class="brand" th:href="@{/groups}">BoardGameVault</a></div></header>
+<header>
+    <div class="frame site-nav">
+        <a class="brand" th:href="@{/groups}">BoardGameVault</a>
+        <a th:if="${viewer == null}" th:href="@{/login}">Sign in</a>
+        <form th:if="${viewer != null}" th:action="@{/logout}" method="post">
+            <button type="submit">Sign out</button>
+        </form>
+    </div>
+</header>
 <main class="frame">
     <section class="intro">
         <a class="back" th:href="@{/groups}">← All groups</a>
         <h1 th:text="${group.name}">Group name</h1>
         <p th:text="|${group.game} · ${group.minPlayers}–${group.maxPlayers} players|">Catan · 3–4 players</p>
     </section>
+    <p class="notice" role="status" th:if="${notice != null}" th:text="${notice}"></p>
+    <form class="action" th:if="${viewer != null and !member}"
+          th:action="@{/groups/{id}/join(id=${group.id})}" method="post">
+        <button type="submit">Join group</button>
+    </form>
     <section aria-labelledby="sessions-heading">
         <h2 id="sessions-heading">Upcoming sessions</h2>
         <p th:if="${#lists.isEmpty(sessions)}">This group has no upcoming sessions.</p>
@@ -23,6 +36,16 @@
                       th:text="${#temporals.format(upcoming.startsAt, 'd MMM yyyy · HH:mm')}">17 Dec 2026 · 18:00</time>
                 <h3 th:text="${upcoming.venue.name}">Venue</h3>
                 <p th:text="|${upcoming.venue.address}, ${upcoming.venue.city}|">Medická 6, Košice</p>
+                <form class="action" th:if="${signedUp.contains(upcoming.id)}"
+                      th:action="@{/groups/{id}/sessions/{sessionId}/withdraw(id=${group.id},sessionId=${upcoming.id})}"
+                      method="post">
+                    <button type="submit">Withdraw</button>
+                </form>
+                <form class="action" th:if="${member and !signedUp.contains(upcoming.id)}"
+                      th:action="@{/groups/{id}/sessions/{sessionId}/signup(id=${group.id},sessionId=${upcoming.id})}"
+                      method="post">
+                    <button type="submit">Sign up</button>
+                </form>
             </li>
         </ul>
     </section>
