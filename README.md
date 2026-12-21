@@ -59,7 +59,7 @@ Wait until PostgreSQL reports that it is accepting connections. On first startup
 mvn -pl server spring-boot:run
 ```
 
-Open [localhost:8080/groups](http://localhost:8080/groups) to search by group or game name and view upcoming sessions. Sign in with an existing BoardGameVault account to join a group, sign up, or withdraw. On a fresh database, use `pavlo@example.com` with `demo1234` to try joining Catan Košice and taking its available seat. Keep the server running if you want to use the desktop app in API mode.
+Open [localhost:8080/groups](http://localhost:8080/groups) to search by group or game name and view upcoming sessions. Create an account or sign in with an existing BoardGameVault account to join a group, sign up, or withdraw. On a fresh database, use `pavlo@example.com` with `demo1234` to try joining Catan Košice and taking its available seat. Keep the server running if you want to use the desktop app in API mode.
 
 ### Run the JavaFX app
 
